@@ -1,0 +1,10 @@
+docs/references
+tests
+playwright.config.ts
+vitest.config.ts
+docker-compose.yml
+.data
+.next
+node_modules
+test-results
+playwright-report
