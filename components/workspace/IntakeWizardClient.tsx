@@ -24,6 +24,7 @@ import {
   isQuestionVisible,
 } from "@/lib/intake/questions";
 import { isAnswered } from "@/lib/security/sanitize";
+import { IntakeInterviewerAvatar } from "./IntakeInterviewerAvatar";
 
 export function IntakeWizardClient({ projectId }: { projectId: string }) {
   const router = useRouter();
@@ -33,6 +34,9 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
   const [customIndustry, setCustomIndustry] = useState("");
   const [loading, setLoading] = useState(true);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [activeQ, setActiveQ] = useState<{ code: string; prompt: string } | null>(null);
+  const [isTyping, setIsTyping] = useState(false);
+  const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRef = useRef<Set<number>>(new Set());
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -58,6 +62,7 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
     return () => {
       active = false;
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
     };
   }, [projectId, router]);
 
@@ -109,6 +114,9 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
     setSkipped(nextS);
     pendingRef.current.add(qNum);
     setSaveState("idle");
+    setIsTyping(true);
+    if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+    typingTimerRef.current = setTimeout(() => setIsTyping(false), 1400);
     scheduleSave(nextA, nextS);
   };
 
@@ -169,11 +177,25 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
   const currentQuestions = isReview
     ? []
     : getQuestionsBySection(section).filter((q) => isQuestionVisible(q, answers));
+  const currentSectionDone = currentQuestions.filter(
+    (q) => !skipped[q.number] && isAnswered(answers[q.number])
+  ).length;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Section Sidebar */}
-      <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-3 lg:self-start">
+      {/* Left Sticky Column: Animated AI Interviewer + Section Sidebar */}
+      <div className="space-y-4 lg:sticky lg:top-24 lg:col-span-4 lg:self-start xl:col-span-3">
+        <IntakeInterviewerAvatar
+          sectionNumber={section}
+          sectionDone={currentSectionDone}
+          sectionTotal={currentQuestions.length}
+          activeQuestionCode={activeQ?.code}
+          activeQuestionPrompt={activeQ?.prompt}
+          isTyping={isTyping}
+          saveState={saveState}
+        />
+
+      <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <p className="text-xs font-bold text-navy">10 Sections · 70 Questions</p>
@@ -213,6 +235,7 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
                 type="button"
                 onClick={async () => {
                   await flushSave(answers, skipped);
+                  setActiveQ(null);
                   setSection(sec.number);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
@@ -269,9 +292,10 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
           </Link>
         </div>
       </aside>
+      </div>
 
       {/* Main Question Area */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-9">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-8 xl:col-span-9">
         {isReview ? (
           <div className="space-y-6">
             <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
@@ -357,6 +381,10 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
                 return (
                   <div
                     key={q.number}
+                    onFocusCapture={() => setActiveQ({ code: q.code, prompt: q.prompt })}
+                    onMouseEnter={() => {
+                      if (!isTyping) setActiveQ({ code: q.code, prompt: q.prompt });
+                    }}
                     className={`rounded-xl border p-5 transition-colors ${
                       isSkipped
                         ? "border-slate-200 bg-slate-50/70 opacity-70"
@@ -515,6 +543,7 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
                 disabled={section === 1}
                 onClick={async () => {
                   await flushSave(answers, skipped);
+                  setActiveQ(null);
                   setSection((s) => Math.max(1, s - 1));
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
@@ -535,6 +564,7 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
                 type="button"
                 onClick={async () => {
                   await flushSave(answers, skipped);
+                  setActiveQ(null);
                   setSection((s) => Math.min(11, s + 1));
                   router.refresh();
                   window.scrollTo({ top: 0, behavior: "smooth" });

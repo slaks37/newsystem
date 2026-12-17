@@ -5,6 +5,7 @@ import pg from "pg";
 import * as schema from "./schema";
 import path from "path";
 import fs from "fs";
+import os from "os";
 
 const { Pool } = pg;
 
@@ -33,10 +34,17 @@ export function getDatabase(): DrizzleDb {
     }
   }
 
-  // Fallback to embedded PGlite (genuine WASM PostgreSQL on disk/in-memory)
-  const dataDir = path.join(process.cwd(), ".data", "pglite");
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  // Fallback to embedded PGlite (genuine WASM PostgreSQL on disk)
+  let dataDir = path.join(process.cwd(), ".data", "pglite");
+  try {
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+  } catch {
+    dataDir = path.join(os.tmpdir(), "newsystem-pglite");
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
   }
 
   const client = new PGlite(dataDir);
