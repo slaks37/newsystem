@@ -35,6 +35,8 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
 
   const navItems = [
     { name: "Ikhtisar (Overview)", href: "/admin", icon: LayoutDashboard },
+    { name: "System Builder Ops", href: "/admin/builder", icon: ShieldCheck },
+    { name: "Prompt Templates & AI", href: "/admin/builder/templates", icon: Sparkles },
     { name: "Artikel & Posts", href: "/admin/posts", icon: FileText },
     { name: "Manajemen Prospek (Leads)", href: "/admin/leads", icon: UserCheck },
     { name: "AI Editorial Assistant", href: "/admin/ai-assistant", icon: Sparkles },

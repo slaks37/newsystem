@@ -9,7 +9,8 @@ export type UserRole =
   | "EDITOR"
   | "REVIEWER"
   | "AUTHOR"
-  | "MARKETING_LEAD_MANAGER";
+  | "MARKETING_LEAD_MANAGER"
+  | "CUSTOMER";
 
 export type CmsAction =
   | "posts:create"
@@ -31,7 +32,10 @@ export type CmsAction =
   | "users:manage"
   | "audit_logs:view"
   | "ingest:manage"
-  | "redirects:manage";
+  | "redirects:manage"
+  | "builder:admin"
+  | "builder:templates"
+  | "builder:analytics";
 
 const ROLE_PERMISSIONS: Record<UserRole, CmsAction[]> = {
   SUPERADMIN: [
@@ -55,6 +59,9 @@ const ROLE_PERMISSIONS: Record<UserRole, CmsAction[]> = {
     "audit_logs:view",
     "ingest:manage",
     "redirects:manage",
+    "builder:admin",
+    "builder:templates",
+    "builder:analytics",
   ],
   CONTENT_MANAGER: [
     "posts:create",
@@ -73,6 +80,9 @@ const ROLE_PERMISSIONS: Record<UserRole, CmsAction[]> = {
     "audit_logs:view",
     "ingest:manage",
     "redirects:manage",
+    "builder:admin",
+    "builder:templates",
+    "builder:analytics",
   ],
   EDITOR: [
     "posts:create",
@@ -99,6 +109,7 @@ const ROLE_PERMISSIONS: Record<UserRole, CmsAction[]> = {
     "leads:export",
     "newsletter:view",
   ],
+  CUSTOMER: [],
 };
 
 export function hasPermission(role: UserRole, action: CmsAction): boolean {
@@ -121,6 +132,8 @@ export function getRoleBadgeClass(role: UserRole): string {
       return "bg-sky-50 text-sky-700 border-sky-200";
     case "MARKETING_LEAD_MANAGER":
       return "bg-rose-50 text-rose-700 border-rose-200";
+    case "CUSTOMER":
+      return "bg-cyan-50 text-cyan-700 border-cyan-200";
     default:
       return "bg-slate-100 text-slate-700 border-slate-200";
   }

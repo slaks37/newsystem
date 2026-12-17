@@ -180,6 +180,296 @@ export async function initializeDatabase(): Promise<void> {
       error_log TEXT,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );`,
+
+    // ---- NewSystem 2.0 Tenant-Aware Entities ----
+    `ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS organization_id VARCHAR(64);`,
+
+    `CREATE TABLE IF NOT EXISTS organizations (
+      id VARCHAR(64) PRIMARY KEY,
+      name VARCHAR(200) NOT NULL,
+      slug VARCHAR(200) NOT NULL UNIQUE,
+      owner_user_id VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+      plan VARCHAR(50) NOT NULL DEFAULT 'FREE_PILOT',
+      is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );`,
+
+    `CREATE TABLE IF NOT EXISTS organization_members (
+      id VARCHAR(64) PRIMARY KEY,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      user_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      role VARCHAR(30) NOT NULL DEFAULT 'OWNER',
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      UNIQUE (organization_id, user_id)
+    );`,
+
+    `CREATE TABLE IF NOT EXISTS projects (
+      id VARCHAR(64) PRIMARY KEY,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      owner_user_id VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+      name VARCHAR(200) NOT NULL,
+      slug VARCHAR(200) NOT NULL,
+      industry VARCHAR(120) NOT NULL DEFAULT 'Other',
+      custom_industry VARCHAR(200),
+      description TEXT,
+      status VARCHAR(40) NOT NULL DEFAULT 'DRAFT',
+      maturity_label VARCHAR(40) NOT NULL DEFAULT 'PROTOTYPE',
+      is_sample BOOLEAN NOT NULL DEFAULT FALSE,
+      privacy_consent BOOLEAN NOT NULL DEFAULT TRUE,
+      answered_count INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      UNIQUE (organization_id, slug)
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS projects_org_idx ON projects (organization_id);`,
+
+    `CREATE TABLE IF NOT EXISTS business_profiles (
+      id VARCHAR(64) PRIMARY KEY,
+      project_id VARCHAR(64) NOT NULL UNIQUE REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      business_name VARCHAR(200) NOT NULL DEFAULT '',
+      owner_contact VARCHAR(200) DEFAULT '',
+      industry VARCHAR(120) DEFAULT 'Other',
+      description TEXT DEFAULT '',
+      main_products TEXT DEFAULT '',
+      branch_count VARCHAR(80) DEFAULT '',
+      employee_count VARCHAR(80) DEFAULT '',
+      location_timezone VARCHAR(200) DEFAULT '',
+      website_or_social VARCHAR(300) DEFAULT '',
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );`,
+
+    `CREATE TABLE IF NOT EXISTS intake_sections (
+      id VARCHAR(64) PRIMARY KEY,
+      key VARCHAR(80) NOT NULL UNIQUE,
+      number INTEGER NOT NULL UNIQUE,
+      title VARCHAR(200) NOT NULL,
+      description TEXT NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );`,
+
+    `CREATE TABLE IF NOT EXISTS intake_questions (
+      id VARCHAR(64) PRIMARY KEY,
+      section_id VARCHAR(64) NOT NULL REFERENCES intake_sections(id) ON DELETE CASCADE,
+      number INTEGER NOT NULL UNIQUE,
+      code VARCHAR(20) NOT NULL UNIQUE,
+      prompt TEXT NOT NULL,
+      help_text TEXT NOT NULL,
+      example TEXT,
+      field_type VARCHAR(30) NOT NULL DEFAULT 'text',
+      options_json JSONB,
+      default_value JSONB,
+      required BOOLEAN NOT NULL DEFAULT FALSE,
+      conditional_on_json JSONB,
+      industries_json JSONB,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );`,
+
+    `CREATE TABLE IF NOT EXISTS intake_responses (
+      id VARCHAR(64) PRIMARY KEY,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      question_number INTEGER NOT NULL,
+      section_number INTEGER NOT NULL,
+      answer_value JSONB,
+      skipped BOOLEAN NOT NULL DEFAULT FALSE,
+      updated_by_user_id VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      UNIQUE (project_id, question_number)
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS intake_responses_org_idx ON intake_responses (organization_id);`,
+
+    `CREATE TABLE IF NOT EXISTS uploaded_documents (
+      id VARCHAR(64) PRIMARY KEY,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      uploader_user_id VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+      filename VARCHAR(255) NOT NULL,
+      original_name VARCHAR(255) NOT NULL,
+      mime_type VARCHAR(150) NOT NULL,
+      file_size INTEGER NOT NULL,
+      storage_path TEXT NOT NULL,
+      category VARCHAR(80) NOT NULL DEFAULT 'GENERAL',
+      extracted_text TEXT,
+      status VARCHAR(30) NOT NULL DEFAULT 'UPLOADED',
+      security_flags JSONB NOT NULL DEFAULT '[]'::jsonb,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS uploaded_docs_proj_org_idx ON uploaded_documents (project_id, organization_id);`,
+
+    `CREATE TABLE IF NOT EXISTS document_analysis (
+      id VARCHAR(64) PRIMARY KEY,
+      document_id VARCHAR(64) NOT NULL UNIQUE REFERENCES uploaded_documents(id) ON DELETE CASCADE,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      summary TEXT NOT NULL,
+      extracted_entities JSONB NOT NULL DEFAULT '[]'::jsonb,
+      workflows JSONB NOT NULL DEFAULT '[]'::jsonb,
+      business_rules JSONB NOT NULL DEFAULT '[]'::jsonb,
+      missing_info JSONB NOT NULL DEFAULT '[]'::jsonb,
+      conflicts JSONB NOT NULL DEFAULT '[]'::jsonb,
+      duplicates JSONB NOT NULL DEFAULT '[]'::jsonb,
+      linked_questions JSONB NOT NULL DEFAULT '[]'::jsonb,
+      injection_warnings JSONB NOT NULL DEFAULT '[]'::jsonb,
+      provider_used VARCHAR(80) NOT NULL DEFAULT 'deterministic',
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );`,
+
+    `CREATE TABLE IF NOT EXISTS business_analyses (
+      id VARCHAR(64) PRIMARY KEY,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      version INTEGER NOT NULL DEFAULT 1,
+      status VARCHAR(30) NOT NULL DEFAULT 'DRAFT',
+      summary TEXT NOT NULL,
+      business_model TEXT NOT NULL,
+      operational_structure TEXT NOT NULL,
+      confirmed_info JSONB NOT NULL DEFAULT '[]'::jsonb,
+      user_assumptions JSONB NOT NULL DEFAULT '[]'::jsonb,
+      ai_recommendations JSONB NOT NULL DEFAULT '[]'::jsonb,
+      missing_info JSONB NOT NULL DEFAULT '[]'::jsonb,
+      conflicting_info JSONB NOT NULL DEFAULT '[]'::jsonb,
+      clarifying_questions JSONB NOT NULL DEFAULT '[]'::jsonb,
+      pain_points JSONB NOT NULL DEFAULT '[]'::jsonb,
+      automation_opportunities JSONB NOT NULL DEFAULT '[]'::jsonb,
+      reporting_needs JSONB NOT NULL DEFAULT '[]'::jsonb,
+      integration_needs JSONB NOT NULL DEFAULT '[]'::jsonb,
+      security_constraints JSONB NOT NULL DEFAULT '[]'::jsonb,
+      provider_used VARCHAR(80) NOT NULL DEFAULT 'deterministic',
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      approved_at TIMESTAMP
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS business_analyses_proj_idx ON business_analyses (project_id);`,
+
+    `CREATE TABLE IF NOT EXISTS system_blueprints (
+      id VARCHAR(64) PRIMARY KEY,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      version INTEGER NOT NULL DEFAULT 1,
+      status VARCHAR(30) NOT NULL DEFAULT 'DRAFT',
+      brd JSONB NOT NULL,
+      architecture JSONB NOT NULL,
+      database_schema JSONB NOT NULL,
+      er_model JSONB NOT NULL,
+      roles_permissions JSONB NOT NULL,
+      ui_ux_blueprint JSONB NOT NULL,
+      navigation JSONB NOT NULL,
+      workflows JSONB NOT NULL,
+      api_requirements JSONB NOT NULL,
+      integrations JSONB NOT NULL,
+      security_architecture JSONB NOT NULL,
+      reporting JSONB NOT NULL,
+      testing_requirements JSONB NOT NULL,
+      roadmap JSONB NOT NULL,
+      provider_used VARCHAR(80) NOT NULL DEFAULT 'deterministic',
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      approved_at TIMESTAMP
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS system_blueprints_proj_idx ON system_blueprints (project_id);`,
+
+    `CREATE TABLE IF NOT EXISTS system_modules (
+      id VARCHAR(64) PRIMARY KEY,
+      blueprint_id VARCHAR(64) NOT NULL REFERENCES system_blueprints(id) ON DELETE CASCADE,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      name VARCHAR(160) NOT NULL,
+      slug VARCHAR(160) NOT NULL,
+      purpose TEXT NOT NULL,
+      users_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      features_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      inputs_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      outputs_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      business_rules_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      dependencies_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      acceptance_criteria_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      priority VARCHAR(20) NOT NULL DEFAULT 'CORE',
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS system_modules_bp_idx ON system_modules (blueprint_id);`,
+
+    `CREATE TABLE IF NOT EXISTS build_artifacts (
+      id VARCHAR(64) PRIMARY KEY,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      blueprint_version INTEGER NOT NULL DEFAULT 1,
+      mode VARCHAR(30) NOT NULL,
+      destination_key VARCHAR(60) NOT NULL DEFAULT 'google-ai-studio',
+      version INTEGER NOT NULL DEFAULT 1,
+      title VARCHAR(255) NOT NULL,
+      content TEXT NOT NULL,
+      metadata JSONB,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS build_artifacts_proj_idx ON build_artifacts (project_id);`,
+
+    `CREATE TABLE IF NOT EXISTS prompt_templates (
+      id VARCHAR(64) PRIMARY KEY,
+      key VARCHAR(100) NOT NULL UNIQUE,
+      name VARCHAR(200) NOT NULL,
+      mode VARCHAR(30) NOT NULL,
+      destination_key VARCHAR(60) NOT NULL DEFAULT 'all',
+      version INTEGER NOT NULL DEFAULT 1,
+      template_body TEXT NOT NULL,
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );`,
+
+    `CREATE TABLE IF NOT EXISTS generation_runs (
+      id VARCHAR(64) PRIMARY KEY,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      user_id VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+      run_type VARCHAR(40) NOT NULL,
+      status VARCHAR(30) NOT NULL DEFAULT 'RUNNING',
+      provider VARCHAR(60) NOT NULL DEFAULT 'deterministic',
+      model VARCHAR(120),
+      duration_ms INTEGER,
+      error_message TEXT,
+      metadata JSONB,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      completed_at TIMESTAMP
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS generation_runs_org_idx ON generation_runs (organization_id);`,
+
+    `CREATE TABLE IF NOT EXISTS ai_destinations (
+      id VARCHAR(64) PRIMARY KEY,
+      key VARCHAR(60) NOT NULL UNIQUE,
+      name VARCHAR(120) NOT NULL,
+      tagline VARCHAR(240) NOT NULL,
+      description TEXT NOT NULL,
+      official_url TEXT NOT NULL,
+      setup_steps JSONB NOT NULL DEFAULT '[]'::jsonb,
+      prompt_format VARCHAR(120) NOT NULL,
+      package_instructions TEXT NOT NULL,
+      limitations JSONB NOT NULL DEFAULT '[]'::jsonb,
+      supports_direct_build BOOLEAN NOT NULL DEFAULT FALSE,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      active BOOLEAN NOT NULL DEFAULT TRUE
+    );`,
+
+    `CREATE TABLE IF NOT EXISTS generation_history (
+      id VARCHAR(64) PRIMARY KEY,
+      project_id VARCHAR(64) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      organization_id VARCHAR(64) NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      user_id VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+      event_type VARCHAR(60) NOT NULL,
+      summary TEXT NOT NULL,
+      artifact_id VARCHAR(64),
+      version INTEGER,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS generation_history_proj_idx ON generation_history (project_id);`,
   ];
 
   for (const statement of ddlStatements) {
@@ -190,4 +480,16 @@ export async function initializeDatabase(): Promise<void> {
       throw error;
     }
   }
+}
+
+let initPromise: Promise<void> | null = null;
+
+export function ensureDatabaseInitialized(): Promise<void> {
+  if (!initPromise) {
+    initPromise = initializeDatabase().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
 }

@@ -5,34 +5,31 @@ import { ShieldCheck, ArrowUpRight, Mail, Phone, MessageCircle } from "lucide-re
 
 export function Footer() {
   return (
-    <footer className="bg-navy text-slate-300 border-t border-slate-800">
-      {/* Top Banner / Truthful Maturity Statement */}
-      <div className="bg-navy-900 border-b border-slate-800/80 py-4 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-brand-cyan" />
-            <span className="font-medium text-slate-300">Transparansi Kematangan Produk:</span>
+    <footer className="border-t border-slate-800 bg-navy text-slate-300">
+      <div className="border-b border-slate-800/80 bg-navy-900 px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 text-xs text-slate-400 md:flex-row md:items-center">
+          <div className="flex items-start gap-2 md:items-center">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-cyan md:mt-0" />
             <span>
-              NewSystem saat ini dalam tahap pengembangan intensif dan validasi bersama Design Partner. Seluruh prototipe dan analitik diberi label resmi.
+              <strong className="text-slate-200">Platform Transparency:</strong> NewSystem generates
+              structured specifications, blueprints, and AI-ready build prompts. External AI coding
+              platforms perform the actual application development.
             </span>
           </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/design-partner"
-              className="text-brand-cyan hover:text-white transition-colors underline flex items-center gap-1"
-            >
-              <span>Info Program Validasi Pilot</span>
-              <ArrowUpRight className="w-3 h-3" />
-            </Link>
-          </div>
+          <Link
+            href="/guides/google-ai-studio"
+            className="flex shrink-0 items-center gap-1 text-brand-cyan underline hover:text-white"
+          >
+            <span>Google AI Studio Guide</span>
+            <ArrowUpRight className="h-3 w-3" />
+          </Link>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 lg:gap-12">
-          {/* Col 1: Brand Info */}
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-5 lg:gap-12">
           <div className="col-span-2">
-            <Link href="/" className="inline-block mb-4">
+            <Link href="/" className="mb-4 inline-block">
               <div className="relative h-9 w-44">
                 <Image
                   src="/brand/logo-horizontal-dark.svg"
@@ -42,202 +39,91 @@ export function Footer() {
                 />
               </div>
             </Link>
-            <p className="text-sm text-slate-400 max-w-sm leading-relaxed mb-6">
-              One System. Every Process. Smarter Business.
+            <p className="mb-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              <strong className="text-white">
+                Describe Your Business. Generate Your System. Build It With AI.
+              </strong>
               <br />
-              Sistem operasi bisnis dan manufaktur terpadu bertenaga AI untuk digitalisasi pabrik modern di Indonesia.
+              Turn your business workflows, requirements, and documents into complete blueprints and
+              prompts any AI coding platform can build.
             </p>
-            <div className="text-xs text-slate-500 space-y-1">
-              <p>Fokus Segmen: General, F&B, Garment, Furnitur & Assembly</p>
-              <p>Model Operasional: MTO, MTS, Batch, Discrete, Hybrid</p>
-            </div>
 
-            <div className="mt-6 pt-5 border-t border-slate-800 text-xs text-slate-400 space-y-2.5">
-              <p className="font-semibold text-slate-200">Kontak & Konsultasi Langsung:</p>
-              <div className="space-y-2">
-                <a
-                  href="mailto:stefen@newsystem.space"
-                  className="flex items-center gap-2 hover:text-white transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5 text-brand-cyan shrink-0" />
-                  <span>stefen@newsystem.space</span>
-                </a>
-                <a
-                  href="https://wa.me/6282296756759?text=Halo%20Stefen%2C%20saya%20tertarik%20dengan%20NewSystem"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 hover:text-white transition-colors"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>Stefen: 0822-9675-6759 (WhatsApp)</span>
-                </a>
-                <a
-                  href="tel:+6282296756759"
-                  className="flex items-center gap-2 hover:text-white transition-colors"
-                >
-                  <Phone className="w-3.5 h-3.5 text-brand-cyan shrink-0" />
-                  <span>Telepon: 0822-9675-6759</span>
-                </a>
-              </div>
+            <div className="mt-6 space-y-2 border-t border-slate-800 pt-5 text-xs text-slate-400">
+              <p className="font-semibold text-slate-200">Direct Contact:</p>
+              <a
+                href="mailto:stefen@newsystem.space"
+                className="flex items-center gap-2 transition-colors hover:text-white"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0 text-brand-cyan" />
+                <span>stefen@newsystem.space</span>
+              </a>
+              <a
+                href="https://wa.me/6282296756759?text=Halo%20Stefen%2C%20saya%20tertarik%20dengan%20NewSystem"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 transition-colors hover:text-white"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                <span>Stefen: 0822-9675-6759 (WhatsApp)</span>
+              </a>
+              <a
+                href="tel:+6282296756759"
+                className="flex items-center gap-2 transition-colors hover:text-white"
+              >
+                <Phone className="h-3.5 w-3.5 shrink-0 text-brand-cyan" />
+                <span>+62 822-9675-6759</span>
+              </a>
             </div>
           </div>
 
-          {/* Col 2: Platform & Modules */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">
-              Platform & Modul
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-white">
+              Product
             </h3>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link href="/modules/erp" className="hover:text-white transition-colors">
-                  ERP Core
-                </Link>
-              </li>
-              <li>
-                <Link href="/modules/mes" className="hover:text-white transition-colors">
-                  MES Shop Floor
-                </Link>
-              </li>
-              <li>
-                <Link href="/modules/accounting" className="hover:text-white transition-colors">
-                  Accounting & HPP
-                </Link>
-              </li>
-              <li>
-                <Link href="/modules/crm" className="hover:text-white transition-colors">
-                  CRM & Sales
-                </Link>
-              </li>
-              <li>
-                <Link href="/modules/hris" className="hover:text-white transition-colors">
-                  HRIS & Shift
-                </Link>
-              </li>
-              <li>
-                <Link href="/modules/quality" className="hover:text-white transition-colors">
-                  Quality Management
-                </Link>
-              </li>
-              <li>
-                <Link href="/modules/automation" className="hover:text-white transition-colors">
-                  Workflow Studio
-                </Link>
-              </li>
-              <li>
-                <Link href="/copilot" className="hover:text-white transition-colors">
-                  AI Copilot
-                </Link>
-              </li>
+              <li><Link href="/workspace" className="hover:text-white">Customer Workspace</Link></li>
+              <li><Link href="/#how-it-works" className="hover:text-white">How It Works</Link></li>
+              <li><Link href="/#industries" className="hover:text-white">Supported Industries</Link></li>
+              <li><Link href="/#possibilities" className="hover:text-white">System Possibilities</Link></li>
+              <li><Link href="/platforms" className="hover:text-white">AI Compatibility</Link></li>
+              <li><Link href="/guides/google-ai-studio" className="hover:text-white">Google AI Studio Guide</Link></li>
             </ul>
           </div>
 
-          {/* Col 3: Solusi Industri */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">
-              Solusi Industri
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-white">
+              AI Platforms
             </h3>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link
-                  href="/solutions/general-manufacturing"
-                  className="hover:text-white transition-colors flex items-center justify-between"
-                >
-                  <span>General Manufacturing</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/solutions/food-beverage" className="hover:text-white transition-colors">
-                  Food & Beverage
-                </Link>
-              </li>
-              <li>
-                <Link href="/solutions/garment" className="hover:text-white transition-colors">
-                  Garment & Tekstil
-                </Link>
-              </li>
-              <li>
-                <Link href="/solutions/furniture-assembly" className="hover:text-white transition-colors">
-                  Furnitur & Assembly
-                </Link>
-              </li>
-              <li>
-                <Link href="/solutions/batch" className="hover:text-white transition-colors">
-                  Batch Manufacturing
-                </Link>
-              </li>
-              <li>
-                <Link href="/solutions/discrete" className="hover:text-white transition-colors">
-                  Discrete Manufacturing
-                </Link>
-              </li>
-              <li>
-                <Link href="/solutions/hybrid" className="hover:text-white transition-colors">
-                  Hybrid Manufacturing
-                </Link>
-              </li>
+              <li><Link href="/guides/google-ai-studio" className="hover:text-white">Google AI Studio</Link></li>
+              <li><Link href="/platforms#google-antigravity" className="hover:text-white">Google Antigravity</Link></li>
+              <li><Link href="/platforms#chatgpt-codex" className="hover:text-white">ChatGPT / Codex</Link></li>
+              <li><Link href="/platforms#claude-code" className="hover:text-white">Claude / Claude Code</Link></li>
+              <li><Link href="/platforms#cursor" className="hover:text-white">Cursor</Link></li>
+              <li><Link href="/platforms#other-agents" className="hover:text-white">Other AI Agents</Link></li>
             </ul>
           </div>
 
-          {/* Col 4: Resources & Blog */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">
-              Blog & Wawasan
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-white">
+              Resources
             </h3>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link href="/blog" className="hover:text-white transition-colors font-semibold text-brand-cyan">
-                  Pusat Wawasan Pabrik
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-white transition-colors font-medium text-slate-200">
-                  Hubungi Kami & Konsultasi
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/category/erp-core" className="hover:text-white transition-colors">
-                  ERP & Perencanaan
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/category/mes-shop-floor" className="hover:text-white transition-colors">
-                  MES & Shop Floor
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/category/accounting-hpp" className="hover:text-white transition-colors">
-                  Kalkulasi HPP Aktual
-                </Link>
-              </li>
-              <li>
-                <Link href="/design-partner" className="hover:text-white transition-colors">
-                  Design Partner Program
-                </Link>
-              </li>
-              <li><Link href="/services" className="hover:text-white transition-colors">Pendekatan Layanan</Link></li>
-              <li>
-                <Link href="/rss.xml" className="hover:text-white transition-colors">
-                  RSS Feed
-                </Link>
-              </li>
-              <li>
-                <Link href="/sitemap.xml" className="hover:text-white transition-colors">
-                  Sitemap
-                </Link>
-              </li>
+              <li><Link href="/blog" className="font-semibold text-brand-cyan hover:text-white">Blog & Insights</Link></li>
+              <li><Link href="/modules" className="hover:text-white">Reference Modules</Link></li>
+              <li><Link href="/solutions" className="hover:text-white">Manufacturing Examples</Link></li>
+              <li><Link href="/contact" className="hover:text-white">Contact & Consultation</Link></li>
+              <li><Link href="/about" className="hover:text-white">About NewSystem</Link></li>
+              <li><Link href="/admin" className="hover:text-white">Admin Portal</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© 2026 NewSystem. Hak Cipta Dilindungi Undang-Undang.</p>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-8 text-xs text-slate-500 sm:flex-row">
+          <p>© 2026 NewSystem. Your Business. Your System. Built with AI.</p>
           <div className="flex items-center space-x-6">
-            <Link href="/privacy" className="hover:text-slate-400 transition-colors">
-              Kebijakan Privasi
-            </Link>
-            <Link href="/terms" className="hover:text-slate-400 transition-colors">
-              Syarat & Ketentuan
-            </Link>
+            <Link href="/privacy" className="hover:text-slate-300">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-slate-300">Terms of Service</Link>
           </div>
         </div>
       </div>

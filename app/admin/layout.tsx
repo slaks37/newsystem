@@ -27,6 +27,11 @@ export default async function AdminLayout({
     return <div className="min-h-screen bg-slate-900">{children}</div>;
   }
 
+  // Customers are strictly isolated to /workspace and cannot access internal admin portal
+  if (user.role === "CUSTOMER") {
+    redirect("/workspace");
+  }
+
   return (
     <div className="flex min-h-screen bg-slate-100 text-slate-900">
       <AdminSidebar user={user} />

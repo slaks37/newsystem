@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/marketing/Navbar";
-import { Footer } from "@/components/marketing/Footer";
-import { QuickReachoutWidget } from "@/components/marketing/QuickReachoutWidget";
+import { SiteShell } from "@/components/marketing/SiteShell";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -16,23 +14,23 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "NewSystem — Sistem Operasi Manufaktur & Bisnis Terpadu",
+    default: "NewSystem — Build Your Own Business System with AI",
     template: "%s | NewSystem",
   },
   description:
-    "NewSystem adalah sistem operasi cloud modern untuk manufaktur Indonesia. Menghubungkan ERP, MES Shop Floor, Akuntansi & HPP Aktual, CRM, Inventori, dan AI Copilot dalam satu kebenaran data.",
+    "Describe Your Business. Generate Your System. Build It With AI. Transform your business workflows, requirements, and documents into complete system blueprints and AI-ready build prompts.",
   keywords: [
     "NewSystem",
-    "ERP Manufaktur Indonesia",
-    "MES Shop Floor",
-    "Sistem Operasi Pabrik",
-    "HPP Manufaktur Aktual",
-    "Software Pabrik Cloud",
-    "Manufacturing Execution System",
-    "AI Copilot Pabrik",
-    "BOM & Work Order Tracking",
+    "AI Business System Generator",
+    "Build Business Software with AI",
+    "Google AI Studio Build",
+    "System Blueprint Generator",
+    "No-Code Business System",
+    "Custom ERP Generator",
+    "POS Generator",
+    "AI Prompt Generator for Business",
   ],
-  authors: [{ name: "NewSystem Engineering Team" }],
+  authors: [{ name: "NewSystem Team" }],
   creator: "NewSystem",
   publisher: "NewSystem",
   alternates: { types: { "application/rss+xml": "/rss.xml" } },
@@ -42,38 +40,31 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "id_ID",
+    locale: "en_US",
     url: siteUrl,
-    title: "NewSystem — Sistem Operasi Manufaktur & Bisnis Terpadu",
+    title: "NewSystem — Stop Searching for Software. Start Building Your Own.",
     description:
-      "Tinggalkan ERP kaku dan spreadsheet terpisah. Hubungkan seluruh alur pabrik Anda—dari Sales, MRP, Shop Floor MES, hingga HPP Aktual dalam satu platform real-time.",
+      "Tell us how your business works. NewSystem transforms your ideas, workflows, and requirements into a complete system that your AI can build.",
     siteName: "NewSystem",
     images: [
       {
         url: "/brand/logo-with-tagline.png",
         width: 1200,
         height: 630,
-        alt: "NewSystem — One System. Every Process. Smarter Business.",
+        alt: "NewSystem — Describe Your Business. Generate Your System. Build It With AI.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "NewSystem — Sistem Operasi Manufaktur & Bisnis Terpadu",
+    title: "NewSystem — Build Your Own Business System with AI",
     description:
-      "Platform ERP & MES cloud modern untuk pabrik di Indonesia. Real-time shop floor control, inventori akurat, dan kalkulasi HPP presisi.",
+      "Describe Your Business. Generate Your System. Build It With AI.",
     images: ["/brand/logo-with-tagline.png"],
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
   },
 };
 
@@ -89,13 +80,13 @@ export default function RootLayout({
     url: siteUrl,
     logo: `${siteUrl}/brand/logo-horizontal-light.png`,
     description:
-      "AI-Powered Cloud Manufacturing & Business Operating System connecting ERP, MES, inventory, actual costing, and automation.",
+      "AI-Powered Business System Generator that turns business requirements into complete blueprints and AI-ready build prompts.",
     foundingDate: "2026",
     address: {
       "@type": "PostalAddress",
       addressCountry: "ID",
     },
-    sameAs: ["https://github.com/slaks37/antigravitynewsyst"],
+    sameAs: ["https://github.com/slaks37/newsystem"],
   };
 
   const jsonLdWebSite = {
@@ -103,19 +94,11 @@ export default function RootLayout({
     "@type": "WebSite",
     name: "NewSystem",
     url: siteUrl,
-    description: "Sistem Operasi Bisnis dan Manufaktur Terpadu Bertenaga AI",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${siteUrl}/blog?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+    description: "Describe Your Business. Generate Your System. Build It With AI.",
   };
 
   return (
-    <html lang="id" className={inter.variable}>
+    <html lang="en" className={inter.variable}>
       <head>
         <script
           type="application/ld+json"
@@ -127,15 +110,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col font-sans antialiased text-slate-900 bg-slate-50 selection:bg-brand-blue selection:text-white">
-        <a href="#main-content" className="skip-link">
-          Langsung ke konten
-        </a>
-        <Navbar />
-        <main id="main-content" className="flex-1 pt-20">
-          {children}
-        </main>
-        <Footer />
-        <QuickReachoutWidget />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

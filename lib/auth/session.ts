@@ -8,6 +8,9 @@ export interface SessionPayload {
   email: string;
   name: string;
   role: UserRole;
+  organizationId?: string;
+  organizationName?: string;
+  isDemo?: boolean;
   [key: string]: unknown;
 }
 
