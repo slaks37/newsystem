@@ -16,7 +16,7 @@ export async function generateMetadata(props: Props) {
     toolkit + "/" + a.slug,
     a.name + " AI Agent Template",
     a.summary +
-      " Customize the free template, preview a sample and copy instructions for your AI assistant.",
+      " Answer guided questions and create a personalized AI agent for your chat.",
   );
 }
 export default async function AgentPage(props: Props) {
@@ -26,7 +26,7 @@ export default async function AgentPage(props: Props) {
     "@type": "BreadcrumbList",
     itemListElement: [
       ["NewSystem", "/"],
-      ["AI Agents Toolkit", toolkit],
+      ["AI Agent Library", toolkit],
       [a.name, toolkit + "/" + a.slug],
     ].map(([name, url], i) => ({
       "@type": "ListItem",
@@ -53,6 +53,9 @@ export default async function AgentPage(props: Props) {
           <span className="ns-role">{a.category}</span>
           <h1>{a.name}</h1>
           <p>{a.summary}</p>
+        </div>
+        <Editor key={a.slug} agent={a} />
+        <div className="ns-examples">
           <h2>Example brief</h2>
           <p>{a.example}</p>
           <h2>Sample result</h2>
@@ -71,7 +74,6 @@ export default async function AgentPage(props: Props) {
               </Link>
             ))}
         </div>
-        <Editor agent={a} />
       </div>
     </div>
   );

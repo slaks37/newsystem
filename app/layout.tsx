@@ -15,11 +15,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "NewSystem — AI Agents Toolkit & Prompt Library",
+    default: "NewSystem — Conversational AI Agents",
     template: "%s | NewSystem",
   },
   description:
-    "Customizable AI agent templates and quick prompts for everyday work.",
+    "Conversational AI agents that help you plan, review and improve everyday work.",
   authors: [{ name: "NewSystem Team" }],
   creator: "NewSystem",
   publisher: "NewSystem",
@@ -46,7 +46,7 @@ export default function RootLayout({
     url: siteUrl,
     logo: `${siteUrl}/brand/logo-horizontal-light.png`,
     description:
-      "NewSystem creates customizable AI agent templates, prompts and tools for business workflows.",
+      "NewSystem creates conversational AI agents for business workflows.",
     sameAs: ["https://github.com/slaks37/newsystem"],
   };
 
@@ -55,7 +55,7 @@ export default function RootLayout({
     "@type": "WebSite",
     name: "NewSystem",
     url: siteUrl,
-    description: "AI agent templates and prompts for everyday work.",
+    description: "An interactive library of AI agents for everyday work.",
   };
 
   return (
@@ -64,7 +64,7 @@ export default function RootLayout({
         <noscript>
           <style>
             {
-              ".ns-filter,.ns-save,.ns-interactive,.ns button.ns-btn{display:none}"
+              ".ns-filter,.ns-save,.ns-interactive,.ns button.ns-btn{display:none}.ns-package.ns-fallback{display:block}"
             }
           </style>
         </noscript>

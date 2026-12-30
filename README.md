@@ -4,18 +4,18 @@
 
 ## Public experience
 
-- The home page serves static HTML. A dynamically imported Three.js scene animates the original robot. A locally rendered WebP covers reduced motion, data saving, JavaScript failure and WebGL context loss.
+- The home page serves static HTML. A dynamically imported Three.js scene animates the NewSystem N mark. A locally rendered WebP covers reduced motion, data saving, JavaScript failure and WebGL context loss.
 - `/ai-agents-toolkit` lists templates by task and category. Each stable slug has pre-rendered instructions, a sample brief, an illustrative result, editable context and a text download.
-- `/prompt-library` offers quick single-task prompts. Only bookmark slugs persist in the browser. The editor does not send its contents to a server.
+- `/prompt-library` permanently redirects to the Agent Library. Only bookmark slugs persist in the browser. The editor does not send its contents to a server.
 - `/guides/ai-agent-brief` is an Indonesian walkthrough linked from the blog. Blog publication remains in the existing CMS.
 
 ## Editing and releasing
 
-Edit `lib/data/agents.ts` on a branch. Keep unique slugs stable and add a redirect in Next configuration before changing one. The first four agents are featured. Keep the meeting example on the home page consistent with that record. Update the typed fields for task, summary, inputs, workflow and example. The catalog, detail pages, sitemap, metadata and JSON-LD are generated on build. New public templates are maintained in Git separately from CMS-managed blog posts. Never put private briefs or secrets in the repository.
+Edit `lib/data/agents.ts` on a branch. Keep unique slugs stable and add a redirect in Next configuration before changing one. The first four agents are featured. Keep the meeting example on the home page consistent with that record. Update the typed fields for task, summary, opening question, two focus paths, workflow and example. Branching questions in `lib/data/interview.ts` run locally, using user choices and keyword rules. Exported instructions continue the adaptive interview inside the AI app selected by the visitor. The catalog, detail pages, sitemap, metadata and JSON-LD are generated on build. New public templates are maintained in Git separately from CMS-managed blog posts. Never put private briefs or secrets in the repository.
 
 Use `pnpm install --frozen-lockfile` and `pnpm dev` for local preview. Leave `NEXT_PUBLIC_SITE_URL` unset for canonical URLs on newsystem.space. Run the checks below, then start the production build with `pnpm start` and run `PLAYWRIGHT_TEST_BASE_URL=http://localhost:3000 pnpm test:e2e`. Verify the homepage, catalog, sample agent and sitemap on the deployed domain. Revert the release commit on main and redeploy to roll back. No database migration is needed for the toolkit.
 
-The provider marks in `public/team` come from @lobehub/icons-static-svg 1.107.0 under the [MIT license](public/team/icons-license.txt). They identify example apps. Robot geometry, shaders and studio lighting live in `components/toolkit/robot.ts`.
+The provider marks in `public/team` come from @lobehub/icons-static-svg 1.107.0 under the [MIT license](public/team/icons-license.txt). They identify example apps. The brand geometry, shaders and studio lighting live in `components/toolkit/Emblem.ts`. The 12 static category illustrations use the same studio in `scripts/agent-art.ts`.
 
 ## System Builder
 

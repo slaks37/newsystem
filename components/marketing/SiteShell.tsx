@@ -6,8 +6,7 @@ import Image from "next/image";
 import { useRef } from "react";
 
 const links = [
-  ["AI Agents", "/ai-agents-toolkit"],
-  ["Prompt Library", "/prompt-library"],
+  ["Agent Library", "/ai-agents-toolkit"],
   ["How it works", "/#how-it-works"],
   ["Blog", "/blog"],
 ];

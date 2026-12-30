@@ -77,7 +77,7 @@ test("desktop reduced motion retains poster and skips WebGL", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".ns-bot img")).toBeVisible();
+  await expect(page.locator(".ns-mark img")).toBeVisible();
   await expect(page.locator("canvas[data-active]")).toHaveCount(0);
   await page.locator(".ns-copy a[href='#how-it-works']").click();
   await expect(page.locator("#how-it-works h2")).toBeInViewport();

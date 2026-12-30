@@ -8,12 +8,16 @@ import {
   Check,
   Copy,
   Download,
+  Pencil,
+  Send,
+  RotateCcw,
   Search,
   X,
 } from "lucide-react";
 import Image from "next/image";
-import { Agent, roles, instructions, examples } from "@/lib/data/agents";
+import { type Agent, roles } from "@/lib/data/agents";
 
+import { instructions, nextTurn, type Reply } from "@/lib/data/interview";
 const key = "ns:agents";
 function read() {
   try {
@@ -67,10 +71,10 @@ export function Portrait({ agent }: { agent: Agent }) {
     <div className={"ns-art art" + i}>
       <Image
         unoptimized
-        src={"/team/" + i + ".webp"}
+        src={"/team/icon-" + i + ".webp"}
         alt=""
-        width={520}
-        height={520}
+        width={512}
+        height={512}
       />
     </div>
   );
@@ -95,7 +99,7 @@ function Card({ agent: a }: { agent: Agent }) {
 }
 export function CopyButton({
   text,
-  label = "Copy prompt",
+  label = "Copy agent",
 }: {
   text: string;
   label?: string;
@@ -128,7 +132,7 @@ export function Library({
   mode,
 }: {
   items?: Agent[];
-  mode: "agents" | "featured" | "saved" | "prompts";
+  mode: "agents" | "featured" | "saved";
 }) {
   const [term, setTerm] = useState(""),
     [category, choose] = useState("All");
@@ -136,26 +140,26 @@ export function Library({
   const matches = (cat: string, value: string) =>
     (category === "All" || category === cat) &&
     value.toLowerCase().includes(term.trim().toLowerCase());
-  const prompts = examples.filter(([name, cat, body]) =>
-    matches(cat, name + " " + body),
-  );
   const filtered = items.filter(
     (a) =>
-      matches(a.category, [a.name, a.summary, a.category].join(" ")) &&
+      matches(
+        a.category,
+        [a.name, a.summary, a.category, ...a.paths.map((p) => p.focus)].join(
+          " ",
+        ),
+      ) &&
       (mode !== "saved" || saved.includes(a.slug)),
   );
-  const count = mode === "prompts" ? prompts.length : filtered.length;
+  const count = filtered.length;
   return (
     <>
-      {(mode === "agents" || mode === "prompts") && (
+      {mode === "agents" && (
         <div className="ns-filter">
           <label>
             <Search size={20} />
             <input
               type="search"
-              placeholder={
-                mode === "agents" ? "Search agents by task" : "Search prompts"
-              }
+              placeholder={"Search agents by task or goal"}
               aria-label="Search"
               value={term}
               onChange={(e) => setTerm(e.target.value)}
@@ -175,17 +179,10 @@ export function Library({
         </div>
       )}
       {count ? (
-        <div className={"ns-grid " + (mode === "prompts" ? "ns-prompts" : "")}>
-          {mode === "prompts"
-            ? prompts.map(([name, cat, body]) => (
-                <article key={name}>
-                  <span className="ns-role">{cat}</span>
-                  <h2>{name}</h2>
-                  <p>{body}</p>
-                  <CopyButton text={body} />
-                </article>
-              ))
-            : filtered.map((a) => <Card key={a.slug} agent={a} />)}
+        <div className="ns-grid">
+          {filtered.map((a) => (
+            <Card key={a.slug} agent={a} />
+          ))}
         </div>
       ) : (
         <div className="ns-empty" role="status">
@@ -219,56 +216,256 @@ export function Library({
     </>
   );
 }
+
 export function Editor({ agent: a }: { agent: Agent }) {
-  const [value, set] = useState("");
-  const text = instructions(a, value);
+  const [history, setHistory] = useState<Reply[]>([]);
+  const [draft, setDraft] = useState("");
+  const [language, setLanguage] = useState("Match my language");
+  const [ready, setReady] = useState(false);
+  const active = nextTurn(a, history);
+  const focusInput = Boolean(active && !ready && !active.choices);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const latest = useRef<HTMLDivElement>(null);
+  const interacted = useRef(false);
+  const text = instructions(a, history, language);
+
+  useEffect(() => {
+    if (!interacted.current) return;
+    latest.current?.scrollIntoView({ block: "nearest" });
+    if (focusInput) field.current?.focus({ preventScroll: true });
+  }, [history, ready, focusInput]);
+
+  function answer(value: string) {
+    if (!active || !value.trim()) return;
+    interacted.current = true;
+    setHistory([
+      ...history,
+      { question: active.question, answer: value.trim() },
+    ]);
+    setDraft("");
+  }
+  function edit(i: number) {
+    interacted.current = true;
+    setReady(false);
+    setDraft(history[i].answer);
+    setHistory(history.slice(0, i));
+  }
   return (
-    <div className="ns-editor">
+    <section className="ns-editor" aria-label="Agent setup">
       <div className="ns-interactive">
-        <h2>Customize your agent</h2>
-        <label htmlFor="context">{a.input}</label>
-        <textarea
-          id="context"
-          placeholder={a.example}
-          value={value}
-          onChange={(e) => set(e.target.value)}
-          rows={4}
-        />
-        <button
-          className="ns-link"
-          onClick={() => set(value === a.example ? "" : a.example)}
-        >
-          {value === a.example ? "Clear example" : "Use example brief"}
-        </button>
+        <div className="ns-dialog-header">
+          <h2>
+            {ready
+              ? "Your agent is ready"
+              : active
+                ? "Let’s talk"
+                : "Review your answers"}
+          </h2>
+          {(ready || history.length > 0) && (
+            <button
+              type="button"
+              className="ns-link"
+              onClick={() => {
+                interacted.current = true;
+                setHistory([]);
+                setDraft("");
+                setReady(false);
+              }}
+            >
+              <RotateCcw size={15} />
+              Restart
+            </button>
+          )}
+        </div>
+        {!ready && (
+          <div className="ns-thread">
+            {history.map(({ question, answer }, i) => (
+              <div key={i} className="ns-turn">
+                <p>{question}</p>
+                <button
+                  type="button"
+                  aria-label={"Edit answer " + (i + 1)}
+                  title="Edit this reply and redo the next steps"
+                  onClick={() => edit(i)}
+                >
+                  {answer}
+                  <Pencil size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div ref={latest}>
+          {!ready && active ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                answer(draft);
+              }}
+            >
+              <div className="ns-question" aria-live="polite">
+                <Image
+                  src="/brand/logo-mark.svg"
+                  width={28}
+                  height={28}
+                  alt=""
+                  unoptimized
+                />
+                <label htmlFor="context">{active.question}</label>
+              </div>
+              {active.choices && (
+                <div className="ns-choices">
+                  {active.choices.map((c) => (
+                    <button type="button" key={c} onClick={() => answer(c)}>
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <textarea
+                ref={field}
+                id="context"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                rows={history.length ? 3 : 4}
+                maxLength={10000}
+                placeholder={
+                  history.length === 0
+                    ? "Share a few details to get started…"
+                    : active.hint ||
+                      (active.choices
+                        ? "Or type your own answer…"
+                        : "Type your answer…")
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
+                    answer(draft);
+                }}
+              />
+              <div className="ns-reply">
+                {history.length === 0 ? (
+                  <button
+                    type="button"
+                    className="ns-link"
+                    onClick={() => {
+                      setDraft(draft === a.example ? "" : a.example);
+                      field.current?.focus();
+                    }}
+                  >
+                    {draft === a.example
+                      ? "Clear example"
+                      : "Use example brief"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="ns-link"
+                    onClick={() => answer("Not sure")}
+                  >
+                    I’m not sure
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="ns-btn ns-small"
+                  disabled={!draft.trim()}
+                >
+                  Send <Send size={16} />
+                </button>
+              </div>
+              <p className="ns-private">
+                Guided setup runs in this browser. Leave out sensitive details.
+              </p>
+              {history.length === 0 && !draft.trim() && (
+                <button
+                  className="ns-link"
+                  type="button"
+                  onClick={() => {
+                    interacted.current = true;
+                    setReady(true);
+                  }}
+                >
+                  Start the interview in my AI app <ArrowRight size={16} />
+                </button>
+              )}
+            </form>
+          ) : !ready ? (
+            <div className="ns-review">
+              <p>
+                Does this capture your goal? Select a reply to change it, or
+                confirm to build the agent.
+              </p>
+              <button className="ns-btn" onClick={() => setReady(true)}>
+                Confirm and build agent <ArrowRight size={17} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <p aria-live="polite">
+                Copy the agent below and paste it into your AI chat. It will ask
+                one question at a time and wait for your approval before
+                drafting.
+              </p>
+              {history.length > 0 && (
+                <button
+                  type="button"
+                  className="ns-link"
+                  onClick={() => setReady(false)}
+                >
+                  Review answers
+                </button>
+              )}
+              <label className="ns-lang">
+                Conversation language
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                >
+                  {[
+                    "Match my language",
+                    "Bahasa Indonesia",
+                    "English",
+                    "Español",
+                    "Français",
+                    "日本語",
+                    "中文",
+                  ].map((l) => (
+                    <option key={l}>{l}</option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+        </div>
       </div>
-      <h2>Agent instructions</h2>
-      <p className="ns-output">{text}</p>
-      <div className="ns-buttons">
-        <CopyButton text={text} label="Copy instructions" />
-        <a
-          className="ns-btn ns-secondary"
-          href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
-          download={a.slug + ".txt"}
-        >
-          <Download size={18} /> Download
-        </a>
-      </div>
-      <p>
-        Paste the instructions into your AI chat and review the response before
-        using it. Leave out private or sensitive data.
-      </p>
-      <div className="ns-apps">
-        {[
-          ["ChatGPT", "https://chatgpt.com/"],
-          ["Claude", "https://claude.ai/"],
-          ["Gemini", "https://gemini.google.com/"],
-          ["Perplexity", "https://www.perplexity.ai/"],
-        ].map(([name, url]) => (
-          <a key={name} href={url} rel="noreferrer" target="_blank">
-            {name} <ArrowUpRight size={14} />
+      <div className={ready ? "ns-package" : "ns-package ns-fallback"}>
+        <div className="ns-buttons">
+          <CopyButton text={text} />
+          <a
+            className="ns-btn ns-secondary"
+            href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
+            download={a.slug + ".txt"}
+          >
+            <Download size={18} /> Download
           </a>
-        ))}
+        </div>
+        <div className="ns-apps">
+          {[
+            ["ChatGPT", "https://chatgpt.com/"],
+            ["Claude", "https://claude.ai/"],
+            ["Gemini", "https://gemini.google.com/"],
+            ["Perplexity", "https://www.perplexity.ai/"],
+          ].map(([name, url]) => (
+            <a key={name} href={url} rel="noreferrer" target="_blank">
+              {name} <ArrowUpRight size={14} />
+            </a>
+          ))}
+        </div>
+        <details open>
+          <summary>Agent instructions</summary>
+          <p className="ns-output">{text}</p>
+        </details>
       </div>
-    </div>
+    </section>
   );
 }

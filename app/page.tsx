@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CirclePlay,
-  Sparkles,
   Plus,
   Check,
 } from "lucide-react";
@@ -14,14 +13,14 @@ import { Library } from "@/components/toolkit/Library";
 
 export const metadata = meta(
   "/",
-  "AI Agents Toolkit & Free Prompt Library | NewSystem",
-  "Find ready-to-use AI agent templates and prompts for marketing, sales, research and daily work. Customize a brief and copy it into ChatGPT, Claude or Gemini.",
+  "AI Agents Toolkit for Two-Way Conversations | NewSystem",
+  "Explore conversational AI agents for marketing, design, research and daily work. Answer a few questions and continue in ChatGPT, Claude or Gemini.",
 );
 
 const faq = [
   [
-    "What is an AI agent template?",
-    "It’s a reusable set of instructions for a specific job. Each template describes the role, the information to ask for, the steps to follow and the format of the result.",
+    "How do these agents ask follow-up questions?",
+    "NewSystem guides you through a short interview. Your answers determine which questions come next. Paste the resulting instructions into your AI app to continue the conversation, check assumptions and revise the draft.",
   ],
   [
     "Which AI apps can I use?",
@@ -42,19 +41,14 @@ export default function Home() {
       <section className="ns-hero">
         <div className="ns-wrap">
           <div className="ns-copy">
-            <Link prefetch={false} className="ns-badge" href={toolkit}>
-              <Sparkles size={16} fill="currentColor" />
-              AI Agents Toolkit
-            </Link>
             <h1>
               Your AI team,
               <br />
               <em>ready to work.</em>
             </h1>
             <p>
-              AI agent templates and prompts for marketing, sales, research, and
-              everyday work. Add your brief and paste the instructions into your
-              favorite AI tool.
+              Choose an agent for your task. Answer a few questions, then
+              continue the conversation in ChatGPT, Claude, or Gemini.
             </p>
             <div className="ns-buttons">
               <Link prefetch={false} className="ns-btn" href={toolkit}>
@@ -101,17 +95,17 @@ export default function Home() {
                 </p>
               </li>
               <li>
-                <h3>Add your brief</h3>
+                <h3>Answer one question at a time</h3>
                 <p>
-                  Start with the example or add your own goals, constraints and
-                  context.
+                  Tell the agent what you need. Your priorities shape the next
+                  question. You can always go back and refine an answer.
                 </p>
               </li>
               <li>
                 <h3>Run it in your AI app</h3>
                 <p>
-                  Copy the instructions into ChatGPT, Claude or Gemini. Review
-                  the draft and ask for changes.
+                  Paste the agent into your chat. It checks what’s missing,
+                  confirms the plan with you and asks how to improve the result.
                 </p>
               </li>
             </ol>
@@ -120,8 +114,15 @@ export default function Home() {
             <span className="ns-role">Meeting Assistant · Example</span>
             <h3>Your notes</h3>
             <p>{agents[1].example}</p>
-            <h3>Sample handoff</h3>
-            <p>{agents[1].result}</p>
+            <h3>Meeting Assistant</h3>
+            <p>Would you like an action list or a recap of the decisions?</p>
+            <h3>You</h3>
+            <p>An action list for the team.</p>
+            <h3>Meeting Assistant</h3>
+            <p>
+              Jo owns the menu update. Who should confirm printing costs, or
+              should I leave that open?
+            </p>
             <Link
               prefetch={false}
               className="ns-link"
@@ -135,8 +136,8 @@ export default function Home() {
       <section className="ns-wrap ns-faq">
         <div>
           <h2>Common questions</h2>
-          <Link prefetch={false} className="ns-link" href="/prompt-library">
-            Browse quick prompts <ArrowRight size={16} />
+          <Link prefetch={false} className="ns-link" href={toolkit}>
+            Find an agent <ArrowRight size={16} />
           </Link>
         </div>
         <div>

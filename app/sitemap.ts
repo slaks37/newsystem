@@ -19,7 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}`, changeFrequency: "daily", priority: 1.0 },
     ...[
       "/ai-agents-toolkit",
-      "/prompt-library",
       "/platforms",
       "/guides/google-ai-studio",
       "/guides/ai-agent-brief",

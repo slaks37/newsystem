@@ -3,14 +3,14 @@ import { Library } from "@/components/toolkit/Library";
 import { site, meta, toolkit } from "@/lib/data/toolkit-seo";
 export const metadata = meta(
   toolkit,
-  "AI Agents Toolkit | Free Templates for Work",
+  "AI Agent Library | Interactive Agents for Work",
   "Explore AI agent templates for content planning, meetings, market research, sales follow-ups, writing and development. See examples, then copy or download instructions.",
 );
 export default function Toolkit() {
   const list = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "AI Agents Toolkit",
+    name: "AI Agent Library",
     itemListElement: agents.map((a, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -24,10 +24,10 @@ export default function Toolkit() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }}
       />
-      <h1>AI Agents Toolkit</h1>
+      <h1>AI Agent Library</h1>
       <p>
-        Choose a task, add your brief and copy the instructions into your AI
-        app.
+        Explore {agents.length} conversational agents. Choose a task, answer a
+        few questions and take your personalized agent into your AI chat.
       </p>
       <Library mode="agents" items={agents} />
     </section>

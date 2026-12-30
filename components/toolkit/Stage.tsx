@@ -19,7 +19,7 @@ export function Stage() {
       y = 0,
       tx = 0,
       ty = 0;
-    let view: ReturnType<typeof import("./robot").robot> | undefined;
+    let view: ReturnType<typeof import("./Emblem").emblem> | undefined;
     const hide = () => canvas.removeAttribute("data-active");
     const paint = (now: number) => {
       if (!view || removed || document.hidden || !visible || reduce.matches)
@@ -64,9 +64,9 @@ export function Stage() {
     const init = async () => {
       if (reduce.matches || removed) return;
       try {
-        const { robot } = await import("./robot");
+        const { emblem } = await import("./Emblem");
         if (removed || reduce.matches) return;
-        view = robot(canvas);
+        view = emblem(canvas);
         resize();
         size.observe(canvas);
         observer.observe(canvas);
@@ -103,11 +103,11 @@ export function Stage() {
       <i className="ns-star" />
       <i className="ns-star" />
       <i className="ns-star" />
-      <div className="ns-bot">
+      <div className="ns-mark">
         <Image
           priority
           unoptimized
-          src="/team/0.webp"
+          src="/team/mark.webp"
           width={1100}
           height={1100}
           alt=""

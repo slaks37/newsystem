@@ -3,7 +3,7 @@ import { meta } from "@/lib/data/toolkit-seo";
 export const metadata = meta(
   "/about",
   "About NewSystem",
-  "Learn how NewSystem designs AI agent templates, quick prompts and workflow tools to help people use AI for everyday work.",
+  "Learn how NewSystem designs conversational AI agents and workflow tools to help people use AI for everyday work.",
 );
 export default function About() {
   return (
@@ -20,14 +20,13 @@ export default function About() {
           AI Agents Toolkit
         </Link>{" "}
         starts with a job, from preparing a sales call to reviewing interview
-        notes. You can read the instructions, try an example and adjust the
-        brief before sharing it with your AI provider.
+        notes. Answer a few questions, review your answers and take the agent into your AI chat for feedback and revisions.
       </p>
       <h2>Choose the right starting point</h2>
       <p>
-        For a quick edit or a single question, visit the{" "}
-        <Link prefetch={false} href="/prompt-library">
-          Prompt Library
+        For a quick rewrite, try the{" "}
+        <Link prefetch={false} href="/ai-agents-toolkit/tone-coach">
+          Tone Coach
         </Link>
         . For a larger software project, our{" "}
         <Link prefetch={false} href="/workspace">
