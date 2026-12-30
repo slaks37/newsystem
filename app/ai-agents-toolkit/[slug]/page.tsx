@@ -44,6 +44,12 @@ export default async function AgentPage(props: Props) {
       <Link prefetch={false} className="ns-link" href={toolkit}>
         <ArrowLeft size={18} /> All AI agents
       </Link>
+      {a.opc && (
+        <Link className="ns-link" href="/opc">
+          OPC skills · {a.opc.division}
+          {a.opc.track && " · Track " + a.opc.track} <ArrowRight size={16} />
+        </Link>
+      )}
       <div className="ns-detail">
         <div>
           <div className="ns-profile">
@@ -63,6 +69,7 @@ export default async function AgentPage(props: Props) {
           <h2>More in {a.category}</h2>
           {agents
             .filter((b) => b !== a && b.category === a.category)
+            .slice(0, 4)
             .map((b) => (
               <Link
                 prefetch={false}

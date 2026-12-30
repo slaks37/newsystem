@@ -88,7 +88,7 @@ test("sitemap and initial HTML expose every canonical template", async ({
     expect(map).toContain("https://newsystem.space" + url + "</loc>");
     const r = await request.get(url);
     expect(r.status()).toBe(200);
-    const html = (await r.text()).split("</main>")[0];
+    const html = (await r.text()).split("</main>")[0].replaceAll("&amp;", "&");
     expect(html).toContain(
       'rel="canonical" href="https://newsystem.space' + url + '"',
     );

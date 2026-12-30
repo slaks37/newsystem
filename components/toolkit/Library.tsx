@@ -18,6 +18,7 @@ import Image from "next/image";
 import { type Agent, roles } from "@/lib/data/agents";
 
 import { instructions, nextTurn, type Reply } from "@/lib/data/interview";
+import { ContextChoice } from "./Memory";
 const key = "ns:agents";
 function read() {
   try {
@@ -71,7 +72,7 @@ export function Portrait({ agent }: { agent: Agent }) {
     <div className={"ns-art art" + i}>
       <Image
         unoptimized
-        src={"/team/icon-" + i + ".webp"}
+        src={"/team/" + (((i - 1) % 6) + 1) + ".webp"}
         alt=""
         width={512}
         height={512}
@@ -85,7 +86,10 @@ function Card({ agent: a }: { agent: Agent }) {
       <Link prefetch={false} href={"/ai-agents-toolkit/" + a.slug}>
         <Portrait agent={a} />
         <div>
-          <span className="ns-role">{a.category}</span>
+          <span className="ns-role">
+            {a.category}
+            {a.opc && " · OPC" + (a.opc.track ? " " + a.opc.track : "")}
+          </span>
           <h3>
             {a.name}
             <ArrowUpRight size={20} />
@@ -127,6 +131,20 @@ export function CopyButton({
     </button>
   );
 }
+const keywords: Record<string, string> = {
+  "recruitment-planner": "rekrutmen perekrutan lowongan kerja",
+  "structured-interview-designer": "wawancara kandidat",
+  "warehouse-reconciliation": "stok opname stock opname gudang persediaan",
+  "employee-onboarding": "karyawan baru orientasi",
+  "attendance-reconciliation": "absensi kehadiran lembur",
+  "payroll-review": "gaji penggajian",
+  "training-needs-analyst": "pelatihan",
+  "shift-handover": "serah terima pergantian sif",
+  "purchase-request-planner": "pengadaan pembelian",
+  "dispatch-coordinator": "pengiriman logistik",
+  "goods-receiving": "penerimaan barang gudang",
+  "operations-sop-writer": "prosedur standar",
+};
 export function Library({
   items = [],
   mode,
@@ -136,6 +154,25 @@ export function Library({
 }) {
   const [term, setTerm] = useState(""),
     [category, choose] = useState("All");
+  useEffect(() => {
+    if (mode !== "agents") return;
+    function readFilter() {
+      const requested = new URLSearchParams(window.location.search).get(
+        "category",
+      );
+      choose(roles.find((r) => r === requested) || "All");
+    }
+    readFilter();
+    window.addEventListener("popstate", readFilter);
+    return () => window.removeEventListener("popstate", readFilter);
+  }, [mode]);
+  function selectCategory(r: string) {
+    choose(r);
+    const url = new URL(window.location.href);
+    if (r === "All") url.searchParams.delete("category");
+    else url.searchParams.set("category", r);
+    window.history.replaceState(null, "", url);
+  }
   const saved = useSaved();
   const matches = (cat: string, value: string) =>
     (category === "All" || category === cat) &&
@@ -144,9 +181,19 @@ export function Library({
     (a) =>
       matches(
         a.category,
-        [a.name, a.summary, a.category, ...a.paths.map((p) => p.focus)].join(
-          " ",
-        ),
+        [
+          a.name,
+          a.summary,
+          a.category,
+          a.opc ? "OPC " + a.opc.division : "",
+          a.category === "Operations"
+            ? "operasional"
+            : a.category === "HR"
+              ? "human resources hrd personalia sdm"
+              : "",
+          keywords[a.slug],
+          ...a.paths.map((p) => p.focus),
+        ].join(" "),
       ) &&
       (mode !== "saved" || saved.includes(a.slug)),
   );
@@ -170,7 +217,7 @@ export function Library({
               <button
                 key={r}
                 aria-pressed={category === r}
-                onClick={() => choose(r)}
+                onClick={() => selectCategory(r)}
               >
                 {r}
               </button>
@@ -204,7 +251,7 @@ export function Library({
                 className="ns-btn"
                 onClick={() => {
                   setTerm("");
-                  choose("All");
+                  selectCategory("All");
                 }}
               >
                 Clear filters <X size={16} />
@@ -227,7 +274,8 @@ export function Editor({ agent: a }: { agent: Agent }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const latest = useRef<HTMLDivElement>(null);
   const interacted = useRef(false);
-  const text = instructions(a, history, language);
+  const [business, setBusiness] = useState("");
+  const text = instructions(a, history, language, business);
 
   useEffect(() => {
     if (!interacted.current) return;
@@ -277,6 +325,9 @@ export function Editor({ agent: a }: { agent: Agent }) {
             </button>
           )}
         </div>
+        {a.opc && (
+          <ContextChoice onChange={setBusiness} included={!!business} />
+        )}
         {!ready && (
           <div className="ns-thread">
             {history.map(({ question, answer }, i) => (

@@ -64,7 +64,7 @@ export default function RootLayout({
         <noscript>
           <style>
             {
-              ".ns-filter,.ns-save,.ns-interactive,.ns button.ns-btn{display:none}.ns-package.ns-fallback{display:block}"
+              ".ns-filter:not(.ns-jobform),.ns-memory,.ns-save,.ns-interactive,.ns button.ns-btn:not(.ns-submit){display:none!important}.ns-package.ns-fallback{display:block}"
             }
           </style>
         </noscript>

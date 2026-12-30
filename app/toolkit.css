@@ -1290,3 +1290,305 @@
     gap: 5px;
   }
 }
+
+/* Agent discovery and the founder workspace */
+.ns-art img {
+  width: 64%;
+  align-self: start;
+}
+.ns-art {
+  grid-template-rows: 100%;
+  align-content: start;
+}
+.ns-detail .ns-role,
+.ns-detail h1,
+.ns-detail p {
+  overflow-wrap: anywhere;
+}
+.ns-page > .ns-link + .ns-link {
+  margin-left: 22px;
+}
+.ns-doors,
+.ns-divisions,
+.ns-memory form > div:first-child,
+.ns-families details > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ns-doors a,
+.ns-divisions h2,
+.ns-divisions a,
+.ns-families a,
+.ns-jobform,
+.ns-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ns-doors a,
+.ns-memory,
+.ns-divisions section {
+  border: 1px solid #dce5f6;
+  border-radius: 20px;
+  padding: 24px;
+}
+.ns-doors a,
+.ns-memory {
+  background: linear-gradient(110deg, #eff5ff, #f7faff);
+  font-size: 18px;
+  font-weight: 650;
+}
+.ns-doors a:nth-child(2) {
+  background: linear-gradient(110deg, #f1efff, #f9f8ff);
+  border-color: #e4dffc;
+}
+.ns-doors a:hover {
+  border-color: var(--blue);
+}
+.ns-doors small {
+  display: block;
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--slate);
+  margin-top: 2px;
+}
+.ns-doors svg,
+.ns-divisions svg,
+.ns-families svg {
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.ns-doors a > svg:first-child,
+.ns-divisions h2 svg {
+  padding: 10px;
+  background: white;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.ns-doors a:nth-child(2) > svg {
+  color: #7041cd;
+}
+.ns-doors a > svg:last-child,
+.ns-families svg,
+.ns-divisions a svg {
+  margin-left: auto;
+  width: 18px;
+}
+.ns-memory summary,
+.ns-families summary,
+.ns-use summary {
+  cursor: pointer;
+}
+.ns-memory p,
+.ns-use p {
+  margin-block: 14px;
+  font-size: 15px;
+  font-weight: 400;
+}
+.ns-memory label,
+.ns-memory span,
+.ns-editor .ns-use {
+  font-size: 14px;
+}
+.ns-memory textarea,
+.ns-jobform select {
+  background: white;
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font-weight: 400;
+  border-radius: 12px;
+  border: 1px solid #c9d3e2;
+  margin-top: 8px;
+  min-width: 0;
+}
+.ns-memory .ns-buttons {
+  margin-top: 20px;
+}
+.ns-editor .ns-use {
+  color: var(--blue);
+  margin-bottom: 20px;
+}
+.ns-editor .ns-use label {
+  margin: 10px 0;
+  cursor: pointer;
+}
+.ns-use p {
+  white-space: pre-wrap;
+}
+.ns-tracks > div {
+  align-items: center;
+}
+.ns-tracks span {
+  margin-left: auto;
+  color: var(--slate);
+  font-size: 14px;
+}
+.ns-divisions section {
+  background: linear-gradient(145deg, #f9fbff, white 65%);
+}
+.ns-divisions h2,
+.ns-sources h2 {
+  font-size: 23px;
+  margin-bottom: 16px;
+}
+.ns-divisions h2 svg {
+  background: #e2edff;
+}
+.ns-divisions section:nth-child(3n + 2) h2 svg {
+  background: #f1ebff;
+  color: #693acb;
+}
+.ns-divisions section:nth-child(3n) h2 svg {
+  background: #d0faf3;
+  color: #007061;
+}
+.ns-divisions a,
+.ns-families a {
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 500;
+}
+.ns-divisions a:hover,
+.ns-families a:hover,
+.ns-families summary:hover,
+.ns-memory summary:hover,
+.ns-divisions b,
+.ns-shortcuts a {
+  color: var(--blue);
+}
+.ns-jobform {
+  margin-bottom: 16px;
+}
+.ns-jobform input,
+.ns-jobform label {
+  min-width: 0;
+}
+.ns-jobform select {
+  max-width: 32%;
+  margin: 0;
+  height: 56px;
+}
+.ns-jobform .ns-btn {
+  border-radius: 14px;
+  font-size: 16px;
+  padding-inline: 30px;
+}
+.ns-shortcuts {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 36px;
+  font-size: 15px;
+}
+.ns-shortcuts a:hover {
+  text-decoration: underline;
+}
+.ns-families details {
+  border-top: 1px solid var(--line);
+}
+.ns-families summary {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  padding: 20px 0;
+  font-weight: 600;
+}
+.ns-families summary::marker,
+.ns-memory summary::marker {
+  color: var(--blue);
+}
+.ns-families small {
+  float: right;
+  color: var(--slate);
+  font-size: 14px;
+  margin-top: 3px;
+  letter-spacing: 0;
+}
+.ns-families details > div {
+  column-gap: 36px;
+  row-gap: 0;
+  margin: 0 0 16px 20px;
+}
+.ns-sources {
+  margin-top: 50px;
+  max-width: 900px;
+}
+.ns-sources p {
+  font-size: 14px;
+  margin-top: 14px;
+}
+@media (min-width: 951px) and (max-width: 1160px) {
+  .ns-head nav {
+    margin: 0;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .ns-actions {
+    gap: 12px;
+  }
+  .ns-saved span {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .ns-doors,
+  .ns-divisions,
+  .ns-memory form > div:first-child,
+  .ns-families details > div {
+    grid-template-columns: 1fr;
+  }
+  .ns-doors a,
+  .ns-memory,
+  .ns-divisions section {
+    padding: 16px;
+    font-size: 16px;
+  }
+  .ns-doors a {
+    gap: 10px;
+  }
+  .ns-jobform {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ns-jobform select {
+    flex: 1;
+    max-width: none;
+  }
+  .ns-jobform .ns-btn {
+    padding-inline: 16px;
+  }
+  .ns-page > .ns-link + .ns-link {
+    margin: 10px 0 0;
+    display: flex;
+    text-align: left;
+  }
+  .ns-divisions h2 {
+    font-size: 20px;
+  }
+  .ns-families summary {
+    font-size: 16px;
+  }
+  .ns-families details > div {
+    margin-left: 8px;
+  }
+  .ns-families a,
+  .ns-divisions a {
+    font-size: 15px;
+  }
+}
+.ns-families a::after {
+  content: "↗";
+  margin-left: auto;
+  color: var(--blue);
+}
+.ns-custom {
+  margin-left: auto;
+  font-weight: 600;
+}
+@media (max-width: 740px) {
+  .ns-custom {
+    margin-left: 0;
+  }
+}

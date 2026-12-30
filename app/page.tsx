@@ -6,7 +6,7 @@ import {
   Plus,
   Check,
 } from "lucide-react";
-import { agents } from "@/lib/data/agents";
+import { agents,featured } from "@/lib/data/agents";
 import { meta, toolkit } from "@/lib/data/toolkit-seo";
 import { Stage } from "@/components/toolkit/Stage";
 import { Library } from "@/components/toolkit/Library";
@@ -14,7 +14,7 @@ import { Library } from "@/components/toolkit/Library";
 export const metadata = meta(
   "/",
   "AI Agents Toolkit for Two-Way Conversations | NewSystem",
-  "Explore conversational AI agents for marketing, design, research and daily work. Answer a few questions and continue in ChatGPT, Claude or Gemini.",
+  "Explore conversational AI agents for HR, operations, marketing and solo founders. Answer a few questions and continue in ChatGPT, Claude or Gemini.",
 );
 
 const faq = [
@@ -80,7 +80,7 @@ export default function Home() {
             View all agents <ArrowRight size={17} />
           </Link>
         </div>
-        <Library mode="featured" items={agents.slice(0, 4)} />
+        <Library mode="featured" items={featured} />
       </section>
       <section className="ns-how" id="how-it-works">
         <div className="ns-wrap">

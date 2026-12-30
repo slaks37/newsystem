@@ -4,18 +4,26 @@
 
 ## Public experience
 
-- The home page serves static HTML. A dynamically imported Three.js scene animates the NewSystem N mark. A locally rendered WebP covers reduced motion, data saving, JavaScript failure and WebGL context loss.
+- The home page serves static HTML. A dynamically imported Three.js scene animates the NewSystem robot. A locally rendered WebP covers reduced motion, data saving, JavaScript failure and WebGL context loss.
 - `/ai-agents-toolkit` lists templates by task and category. Each stable slug has pre-rendered instructions, a sample brief, an illustrative result, editable context and a text download.
-- `/prompt-library` permanently redirects to the Agent Library. Only bookmark slugs persist in the browser. The editor does not send its contents to a server.
+- `/prompt-library` permanently redirects to the Agent Library. Bookmarks and the founder’s optional business brief persist in local storage. The editor does not send its contents to a server.
+- `/opc` groups 30 specialist interviews across eight divisions. Both tracks include 24 common skills. A founder explicitly opts into adding saved context to each export.
+- `/jobs` searches 1,016 US occupational profiles, alternate titles, and selected Indonesian terms. A server-rendered directory links to each code. Each guide combines a profession or family workflow with skill and activity examples where available. `/jobs/custom` handles local and hybrid roles. Search terms are URL parameters. Interview answers stay in browser memory.
 - `/guides/ai-agent-brief` is an Indonesian walkthrough linked from the blog. Blog publication remains in the existing CMS.
 
 ## Editing and releasing
 
-Edit `lib/data/agents.ts` on a branch. Keep unique slugs stable and add a redirect in Next configuration before changing one. The first four agents are featured. Keep the meeting example on the home page consistent with that record. Update the typed fields for task, summary, opening question, two focus paths, workflow and example. Branching questions in `lib/data/interview.ts` run locally, using user choices and keyword rules. Exported instructions continue the adaptive interview inside the AI app selected by the visitor. The catalog, detail pages, sitemap, metadata and JSON-LD are generated on build. New public templates are maintained in Git separately from CMS-managed blog posts. Never put private briefs or secrets in the repository.
+Edit `lib/data/agents.ts` or `lib/data/specialists.ts` on a branch. Keep unique slugs stable and add a redirect in Next configuration before changing one. The featured array selects the home page agents. Keep the meeting example on the home page consistent with that record. Update the typed fields for task, summary, opening question, two focus paths, workflow and example. Branching questions in `lib/data/interview.ts` run locally, using user choices and keyword rules. Exported instructions continue the adaptive interview inside the AI app selected by the visitor. The catalog, detail pages, sitemap, metadata and JSON-LD are generated on build. New public templates are maintained in Git separately from CMS-managed blog posts. Never put private briefs or secrets in the repository.
 
 Use `pnpm install --frozen-lockfile` and `pnpm dev` for local preview. Leave `NEXT_PUBLIC_SITE_URL` unset for canonical URLs on newsystem.space. Run the checks below, then start the production build with `pnpm start` and run `PLAYWRIGHT_TEST_BASE_URL=http://localhost:3000 pnpm test:e2e`. Verify the homepage, catalog, sample agent and sitemap on the deployed domain. Revert the release commit on main and redeploy to roll back. No database migration is needed for the toolkit.
 
-The provider marks in `public/team` come from @lobehub/icons-static-svg 1.107.0 under the [MIT license](public/team/icons-license.txt). They identify example apps. The brand geometry, shaders and studio lighting live in `components/toolkit/Emblem.ts`. The 12 static category illustrations use the same studio in `scripts/agent-art.ts`.
+The provider marks in `public/team` come from @lobehub/icons-static-svg 1.107.0 under the [MIT license](public/team/icons-license.txt). They identify example apps. Robot geometry and lighting live in `components/toolkit/robot.ts`. The WebP posters use variants 0 through 6.
+
+### Occupation data
+
+The [O*NET® 31.1 Database](https://www.onetcenter.org/database.html) is from the [U.S. Department of Labor, Employment and Training Administration](https://www.dol.gov/agencies/eta) (USDOL/ETA), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O*NET® is a trademark of USDOL/ETA. NewSystem selects highlights, adds Indonesian keywords and builds interview guides. USDOL/ETA has not approved, endorsed or tested these modifications.
+
+To reproduce `lib/data/occupations.json`, download the 31.1 Excel files Occupation Data, Job Titles, Transferable Skills and Work Activities to one directory. Run `uv run --with openpyxl scripts/import-occupations.py <directory>`. The script uses unsuppressed importance ratings and discounts items that rate highly across many occupations. Keep attribution in the directory and exports. The 23 family guides and role-specific overrides live in `lib/data/jobs.ts`.
 
 ## System Builder
 

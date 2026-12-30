@@ -4,7 +4,7 @@ import { instructions, nextTurn, type Reply } from "@/lib/data/interview";
 
 describe("Agent conversations", () => {
   it("has unique catalog entries and task-specific questions", () => {
-    expect(agents).toHaveLength(48);
+    expect(agents).toHaveLength(100);
     for (const values of [
       agents.map((a) => a.slug),
       agents.map((a) => a.opening),

@@ -1,4 +1,9 @@
+import { specialists } from "./specialists";
 export const roles = [
+  "HR",
+  "Operations",
+  "Product",
+  "Finance",
   "Marketing",
   "Productivity",
   "Research",
@@ -7,7 +12,6 @@ export const roles = [
   "Development",
   "Design",
   "Education",
-  "Operations",
   "Support",
   "Strategy",
   "Data",
@@ -23,6 +27,9 @@ export type Agent = {
   example: string;
   workflow: string;
   result: string;
+  opc?: { division: string; track?: "A" | "B" };
+  attribution?: string;
+  practiceSkills?: string[];
 };
 
 export const agents: Agent[] = [
@@ -1138,4 +1145,16 @@ export const agents: Agent[] = [
     result:
       "Group exact duplicate rows separately from repeated customer IDs. Repeat purchases may be legitimate.",
   },
+  ...specialists,
+];
+export const featured = [
+  agents[0],
+  agents[1],
+  ...["recruitment-planner", "warehouse-reconciliation"].map((slug) =>
+    agents.find((a) => a.slug === slug)!,
+  ),
+];
+export const catalog = [
+  ...featured,
+  ...agents.filter((a) => !featured.includes(a)),
 ];

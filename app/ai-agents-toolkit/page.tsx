@@ -1,10 +1,12 @@
-import { agents } from "@/lib/data/agents";
+import Link from "next/link";
+import { BriefcaseBusiness, Network, ArrowUpRight } from "lucide-react";
+import { catalog as agents } from "@/lib/data/agents";
 import { Library } from "@/components/toolkit/Library";
 import { site, meta, toolkit } from "@/lib/data/toolkit-seo";
 export const metadata = meta(
   toolkit,
   "AI Agent Library | Interactive Agents for Work",
-  "Explore AI agent templates for content planning, meetings, market research, sales follow-ups, writing and development. See examples, then copy or download instructions.",
+  "Explore AI agent templates for HR, operations, finance, product development, marketing and sales. See examples, then copy or download instructions.",
 );
 export default function Toolkit() {
   const list = {
@@ -29,6 +31,22 @@ export default function Toolkit() {
         Explore {agents.length} conversational agents. Choose a task, answer a
         few questions and take your personalized agent into your AI chat.
       </p>
+      <div className="ns-doors">
+        <Link prefetch={false} href="/jobs">
+          <BriefcaseBusiness />
+          <span>
+            Find your profession<small>Search 1,016 occupations</small>
+          </span>
+          <ArrowUpRight />
+        </Link>
+        <Link prefetch={false} href="/opc">
+          <Network />
+          <span>
+            Run a one-person company<small>30 skills across 8 divisions</small>
+          </span>
+          <ArrowUpRight />
+        </Link>
+      </div>
       <Library mode="agents" items={agents} />
     </section>
   );

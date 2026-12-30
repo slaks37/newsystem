@@ -7,6 +7,8 @@ import { useRef } from "react";
 
 const links = [
   ["Agent Library", "/ai-agents-toolkit"],
+  ["By profession", "/jobs"],
+  ["OPC skills", "/opc"],
   ["How it works", "/#how-it-works"],
   ["Blog", "/blog"],
 ];

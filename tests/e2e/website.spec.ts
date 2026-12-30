@@ -9,7 +9,7 @@ test.describe("NewSystem Corporate Website E2E Journeys", () => {
     await expect(page.locator("h1")).toContainText("Your AI team");
     await expect(page.locator("#featured article")).toHaveCount(4);
     await page.getByRole("link", { name: "Explore AI agents" }).click();
-    await expect(page.locator(".ns-card")).toHaveCount(48);
+    await expect(page.locator(".ns-card")).toHaveCount(100);
   });
 
   test("Platform architecture page renders multi-plant & security models", async ({

@@ -1,0 +1,87 @@
+import { test, expect } from "@playwright/test";
+test("founder tracks and optional business memory span divisions and can be cleared", async ({
+  page,
+}) => {
+  await page.goto("/opc");
+  const skills = page.locator(".ns-divisions a");
+  await expect(skills).toHaveCount(30);
+  await page.getByText("Track A", { exact: true }).click();
+  await expect(skills).toHaveCount(27);
+  await expect(skills.filter({ hasText: "Solution Blueprint" })).toHaveCount(0);
+  await page.getByText("Track B", { exact: true }).click();
+  await expect(skills).toHaveCount(27);
+  await expect(skills.filter({ hasText: "Product Selection" })).toHaveCount(0);
+  await page.locator(".ns-memory summary").click();
+  await page.getByLabel("Current goal").fill("Twelve new customers");
+  await page.getByText("Save context", { exact: true }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved on this browser." }),
+  ).toBeVisible();
+  for (const name of ["Solution Blueprint", "Pricing Strategy"]) {
+    await skills.filter({ hasText: name }).click();
+    await page.getByText("Start the interview in my AI app").click();
+    await expect(page.locator(".ns-output")).not.toContainText(
+      "Twelve new customers",
+    );
+    await page.getByLabel("Include saved business context").check();
+    await expect(page.locator(".ns-output")).toContainText(
+      "Twelve new customers",
+    );
+    await page.goto("/opc");
+  }
+  await page.locator(".ns-memory summary").click();
+  await page.getByText("Clear context").click();
+  await skills.first().click();
+  await expect(
+    page.getByText("Set up optional business context"),
+  ).toBeVisible();
+  await expect(page.getByLabel("Include saved business context")).toHaveCount(
+    0,
+  );
+});
+test("HR and operations filters have direct links and local terms", async ({
+  page,
+}) => {
+  await page.goto("/ai-agents-toolkit?category=HR");
+  await expect(page.locator(".ns-card")).toHaveCount(12);
+  await page.getByRole("button", { name: "Operations", exact: true }).click();
+  await expect(page.locator(".ns-card")).toHaveCount(16);
+  await page.getByRole("searchbox").fill("stok opname");
+  await expect(page.locator(".ns-card")).toHaveCount(1);
+  await page.getByText("Warehouse Reconciliation", { exact: true }).click();
+  await expect(page.locator(".ns-question")).toContainText("SKU");
+});
+test("mobile occupation search and skill coaching", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 830 });
+  await page.goto("/jobs");
+  await expect(page.locator(".ns-families a")).toHaveCount(1016);
+  await page.getByRole("searchbox").fill("kasir");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByText("Cashiers", { exact: true }).click();
+  await page.locator("textarea").fill("Toko buku");
+  await page.getByText("Send", { exact: true }).click();
+  await page.getByText("Practice a skill", { exact: true }).click();
+  const skill = page.locator(".ns-choices button").first();
+  const value = await skill.innerText();
+  await skill.click();
+  await expect(page.locator(".ns-question")).toContainText(value);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+  await page.goto("/jobs/custom");
+  await page.locator("textarea").fill("Event photographer and coordinator");
+  await page.getByText("Send", { exact: true }).click();
+  await page.getByText("Prepare a deliverable", { exact: true }).click();
+  await expect(page.locator(".ns-question")).toContainText("Who uses");
+});
+test("profession links and downloads without JS", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/jobs");
+  await page.getByRole("searchbox").fill("admin gudang");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("link", { name: /Shipping, Receiving/ }).click();
+  await expect(page.locator(".ns-output")).toContainText("CC BY 4.0");
+  await expect(page.getByText("Download", { exact: true })).toBeVisible();
+  await context.close();
+});
