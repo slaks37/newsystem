@@ -1,0 +1,1063 @@
+:root {
+  --ink: #0a1531;
+  --blue: #1557f9;
+  --slate: #505e76;
+  --line: #e2e8f2;
+}
+.ns,
+.ns-head,
+.ns-foot {
+  color: var(--ink);
+  letter-spacing: -0.018em;
+}
+.ns-wrap {
+  width: min(1216px, 88%);
+  margin-inline: auto;
+}
+.ns-head {
+  position: relative;
+  background: white;
+  border-bottom: 1px solid #e6ebf5;
+  z-index: 5;
+}
+.ns-head .ns-wrap,
+.ns-head nav,
+.ns-actions,
+.ns-saved,
+.ns-logo,
+.ns-btn,
+.ns-link,
+.ns-row,
+.ns-buttons,
+.ns-perks,
+.ns-perks span,
+.ns-badge,
+.ns-card h3,
+.ns-faq summary,
+.ns-foot section,
+.ns-filter label {
+  display: flex;
+  align-items: center;
+}
+.ns-head .ns-wrap {
+  height: 82px;
+  justify-content: space-between;
+}
+.ns-logo {
+  font-weight: 760;
+  letter-spacing: -0.06em;
+  font-size: 25px;
+  gap: 5px;
+  width: fit-content;
+  color: var(--ink);
+}
+.ns-logo img {
+  margin-left: -6px;
+}
+.ns-head nav,
+.ns-actions {
+  gap: clamp(20px, 2.5vw, 40px);
+  font-size: 15px;
+  font-weight: 550;
+}
+.ns-head nav {
+  margin-left: 3%;
+}
+.ns-head nav a,
+.ns-saved {
+  padding: 10px 0;
+}
+.ns-head nav a:is(:hover, [aria-current]),
+.ns-saved:hover,
+.ns-foot a:hover {
+  color: var(--blue);
+}
+.ns-actions {
+  gap: 26px;
+}
+.ns-saved {
+  gap: 7px;
+}
+.ns-head details {
+  display: none;
+}
+.ns-btn,
+.ns-link {
+  width: fit-content;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    box-shadow 0.2s,
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+.ns-btn {
+  background: var(--blue);
+  color: white;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  border-radius: 14px;
+  padding: 0 25px;
+  min-height: 56px;
+  box-shadow:
+    0 5px 13px #124bff21,
+    inset 0 1px 2px #ffffff45;
+}
+.ns-btn:hover {
+  background: #0645db;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px #124bff28;
+}
+.ns-small {
+  min-height: 44px;
+  border-radius: 11px;
+  font-size: 14px;
+  padding: 0 18px;
+  gap: 9px;
+  box-shadow: none;
+}
+.ns-secondary {
+  background: #ffffffcf;
+  color: var(--ink);
+  border: 1px solid #d6ddea;
+  box-shadow: 0 2px 4px #203b6808;
+  gap: 9px;
+}
+.ns-secondary:hover {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 4px 15px #12396612;
+}
+.ns-link {
+  color: #114fe9;
+  font-size: 15px;
+  gap: 8px;
+}
+.ns-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ns-hero {
+  background:
+    radial-gradient(
+      ellipse 55% 94% at 77% 55%,
+      #c5dcff 0,
+      #e7f1ff 47%,
+      transparent 89%
+    ),
+    linear-gradient(105deg, #fff 8%, #f3f8ff);
+  overflow: hidden;
+  border-bottom: 1px solid #e3edfc;
+  position: relative;
+}
+.ns-hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#72a5f15e 0.9px, transparent 1px) 0 0/20px 20px;
+  mask-image: linear-gradient(90deg, transparent 28%, black 77%, #0003);
+}
+.ns-hero .ns-wrap {
+  display: grid;
+  grid-template-columns: 51% 49%;
+  align-items: center;
+  position: relative;
+  padding: clamp(50px, 4.64vw, 68px) 0;
+}
+.ns-copy {
+  position: relative;
+  z-index: 1;
+}
+.ns-badge {
+  gap: 8px;
+  font-size: 14px;
+  color: #134fec;
+  font-weight: 600;
+  background: #ebf2ff;
+  border: 1px solid #d3e3ff;
+  border-radius: 24px;
+  padding: 7px 14px;
+  width: fit-content;
+}
+.ns h1,
+.ns h2,
+.ns h3 {
+  color: var(--ink);
+  font-weight: 690;
+  line-height: 1.1;
+  letter-spacing: -0.043em;
+}
+.ns-hero h1 {
+  font-size: clamp(48px, 5.97vw, 86px);
+  font-weight: 710;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  margin: 23px 0 21px;
+}
+.ns-hero em {
+  color: var(--blue);
+  font-style: normal;
+}
+.ns p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--slate);
+}
+.ns-copy > p {
+  font-size: clamp(17px, 1.42vw, 20px);
+  line-height: 1.56;
+  max-width: 515px;
+  letter-spacing: -0.014em;
+}
+.ns-buttons {
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 31px;
+}
+.ns-perks {
+  gap: 24px;
+  font-size: 14px;
+  color: #4b5972;
+  margin-top: 21px;
+}
+.ns-perks span {
+  gap: 6px;
+}
+.ns-perks svg {
+  width: 17px;
+  height: 17px;
+  stroke: var(--blue);
+  stroke-width: 2.7;
+}
+.ns-stage {
+  position: absolute;
+  width: 51%;
+  aspect-ratio: 1.14;
+  right: -1%;
+  top: 50%;
+  transform: translateY(-50%);
+  isolation: isolate;
+  pointer-events: none;
+}
+.ns-bot,
+.ns-orbit,
+.ns-stage:after,
+.ns-tile,
+.ns-star {
+  position: absolute;
+}
+.ns-bot {
+  width: 73%;
+  left: 13%;
+  top: 6%;
+  aspect-ratio: 1;
+}
+.ns-bot img,
+.ns-bot canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ns-bot canvas {
+  opacity: 0;
+}
+.ns-bot:has(canvas[data-active]) img {
+  visibility: hidden;
+}
+.ns-stage:after {
+  content: "";
+  width: 49%;
+  left: 27%;
+  bottom: 2%;
+  height: 11%;
+  background: radial-gradient(ellipse, #1457db48, transparent 67%);
+  filter: blur(5px);
+  z-index: -1;
+}
+.ns-orbit {
+  width: 100%;
+  height: 55%;
+  top: 24%;
+  left: 0;
+  border: 1.6px solid #fff;
+  transform: rotate(-24deg);
+  border-radius: 50%;
+  box-shadow: 0 0 12px #ffffff61;
+}
+.ns-orbit.second {
+  height: 61%;
+  width: 95%;
+  left: 2%;
+  top: 21%;
+  transform: rotate(30deg);
+  border: 1.5px dashed #82aef9a8;
+  box-shadow: none;
+}
+.ns-orbit:before,
+.ns-orbit:after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: 28%;
+  left: 3.5%;
+  border-radius: 100%;
+  background: linear-gradient(120deg, #96d6ff, #1057ff 70%);
+  box-shadow: 0 3px 9px #3b83ff52;
+}
+.ns-orbit:after {
+  left: auto;
+  right: 4%;
+  top: 69%;
+}
+.second:before {
+  width: 8px;
+  height: 8px;
+  left: 23%;
+  top: 6%;
+}
+.second:after {
+  width: 9px;
+  height: 9px;
+  right: 14%;
+  top: 84%;
+}
+.ns-tile {
+  width: 14.6%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(148deg, #fff 25%, #f6f9ff);
+  border-radius: 26%;
+  box-shadow:
+    inset 0 2px 5px white,
+    inset 0 -2px 5px #bdd4fd70,
+    0 4px 0 #cbdcf9,
+    1px 13px 21px #1049aa24,
+    0 22px 38px #2663e216;
+}
+.ns-tile img {
+  width: 64%;
+  height: 64%;
+}
+.tile0 {
+  left: 7%;
+  top: 14%;
+  transform: rotate(-13deg);
+}
+.tile1 {
+  right: 6%;
+  top: 11%;
+  transform: rotate(13deg);
+}
+.tile2 {
+  left: 3%;
+  bottom: 18%;
+  transform: rotate(10deg);
+  width: 13.7%;
+}
+.tile3 {
+  right: 3%;
+  bottom: 19%;
+  transform: rotate(-11deg);
+  width: 13.1%;
+}
+.ns-star {
+  background: linear-gradient(#74b2ff, #1954ff);
+  width: 5.5%;
+  aspect-ratio: 1;
+  left: 37%;
+  top: 6%;
+  clip-path: polygon(
+    50% 0,
+    59% 28%,
+    70% 40%,
+    100% 50%,
+    70% 60%,
+    60% 70%,
+    50% 100%,
+    40% 70%,
+    30% 60%,
+    0 50%,
+    30% 40%,
+    40% 30%
+  );
+}
+.ns-star:nth-of-type(2) {
+  left: 92%;
+  top: 43%;
+  width: 4%;
+}
+.ns-star:nth-of-type(3) {
+  left: 27%;
+  top: 85%;
+  width: 4.5%;
+}
+.ns-featured {
+  padding: 54px 0 82px;
+}
+.ns-row,
+.ns-card h3,
+.ns-faq summary {
+  justify-content: space-between;
+}
+.ns-row {
+  margin-bottom: 28px;
+}
+.ns h2 {
+  font-size: clamp(29px, 2.8vw, 40px);
+}
+.ns-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+.ns-card,
+.ns-prompts article,
+.ns-how article,
+.ns-editor {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 16px #16386b09;
+}
+.ns-card {
+  transition:
+    transform 0.24s,
+    box-shadow 0.24s;
+}
+.ns-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px #16386b15;
+}
+.ns-card a {
+  display: block;
+  height: 100%;
+}
+.ns-card a:focus-visible {
+  outline-offset: -3px;
+}
+.ns-art {
+  --tone: #d9caff;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  aspect-ratio: 1.57;
+  background: linear-gradient(120deg, #ffffff66, transparent), var(--tone);
+}
+.art2 {
+  --tone: #ffdfba;
+}
+.art3 {
+  --tone: #aeefe3;
+}
+.art4 {
+  --tone: #bddaff;
+}
+.art5 {
+  --tone: #ffd7ec;
+}
+.art6 {
+  --tone: #c4cee4;
+}
+.ns-art:before,
+.ns-art:after {
+  content: "";
+  border: 1px solid #ffffffbf;
+  border-radius: 50%;
+  width: 86%;
+  aspect-ratio: 1;
+  position: absolute;
+  top: 12%;
+}
+.ns-art:after {
+  width: 115%;
+  top: -10%;
+}
+.ns-art img {
+  width: 76%;
+  position: relative;
+  z-index: 1;
+  margin-top: 2%;
+  filter: drop-shadow(2px 12px 14px #193a7d24);
+}
+.ns-save {
+  display: grid;
+  place-items: center;
+  background: #ffffffde;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  width: 39px;
+  height: 39px;
+  position: absolute;
+  z-index: 2;
+  top: 13px;
+  right: 13px;
+}
+.ns-save[aria-pressed="true"],
+.ns-save:hover {
+  color: var(--blue);
+  background: white;
+}
+.ns-card a > div + div {
+  padding: 21px;
+}
+.ns-role {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1c55db;
+}
+.ns h3,
+.ns-prompts h2,
+.ns-detail h2 {
+  font-size: 21px;
+  letter-spacing: -0.036em;
+  margin: 8px 0 10px;
+  line-height: 1.25;
+}
+.ns-card h3 svg {
+  flex-shrink: 0;
+}
+.ns-card p,
+.ns-prompts p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ns-how {
+  background: #f4f8ff;
+}
+.ns-how .ns-wrap,
+.ns-faq,
+.ns-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 9%;
+  padding-block: 84px;
+}
+.ns-how ol {
+  counter-reset: steps;
+}
+.ns-how li {
+  position: relative;
+  margin-top: 32px;
+  padding-left: 56px;
+  counter-increment: steps;
+}
+.ns-how li:before {
+  content: counter(steps);
+  position: absolute;
+  left: 0;
+  background: #e1ebff;
+  color: #1255ed;
+  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+}
+.ns-how article,
+.ns-editor {
+  padding: clamp(24px, 3vw, 42px);
+}
+.ns-how article h3,
+.ns-detail h2 {
+  margin-top: 28px;
+}
+.ns-how article .ns-link,
+.ns-faq .ns-link {
+  margin-top: 24px;
+}
+.ns-faq {
+  align-items: start;
+  grid-template-columns: 2fr 3fr;
+}
+.ns-faq details {
+  border-bottom: 1px solid var(--line);
+}
+.ns-faq summary {
+  padding: 22px 0;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 18px;
+}
+.ns-faq details[open] svg {
+  transform: rotate(45deg);
+}
+.ns-faq p {
+  padding-bottom: 22px;
+}
+.ns-foot {
+  background: #f7f9fc;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--slate);
+}
+.ns-foot .ns-wrap {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  padding: 56px 0 24px;
+  gap: 36px;
+}
+.ns-foot strong {
+  color: var(--ink);
+}
+.ns-foot .ns-wrap > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ns-foot section {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  grid-column: 1/-1;
+  gap: 20px;
+}
+.ns-foot section span {
+  margin-right: auto;
+}
+.ns-page {
+  padding-block: 70px 105px;
+}
+.ns-page h1 {
+  font-size: clamp(40px, 5vw, 68px);
+}
+.ns-page > p {
+  margin: 16px 0 36px;
+  font-size: 18px;
+  max-width: 680px;
+}
+.ns-page p a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.ns-filter {
+  margin: 36px 0;
+}
+.ns-filter label,
+.ns-editor textarea {
+  padding: 15px 18px;
+  gap: 12px;
+  border-radius: 14px;
+  border: 1px solid #c9d3e2;
+  width: 100%;
+  max-width: 640px;
+  background: white;
+}
+.ns-filter input {
+  width: 100%;
+  outline: none;
+}
+.ns-filter label:focus-within {
+  border-color: var(--blue);
+}
+.ns-filter > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.ns-filter button {
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.ns-filter button:hover {
+  border-color: var(--blue);
+}
+.ns-filter [aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.ns-empty {
+  padding: 44px 20px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+  background: #f5f9ff;
+  border-radius: 18px;
+}
+.ns-prompts {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ns-prompts article {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+}
+.ns-prompts p {
+  margin-bottom: 28px;
+}
+.ns-prompts button {
+  margin-top: auto;
+  min-height: 44px;
+  font-size: 14px;
+  padding: 0 16px;
+}
+.ns-detail {
+  grid-template-columns: 2fr 3fr;
+  padding: 32px 0;
+  align-items: start;
+  gap: 6%;
+}
+.ns-detail h1 {
+  font-size: clamp(38px, 4vw, 54px);
+  margin: 14px 0;
+}
+.ns-profile {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.ns-detail .ns-link {
+  margin-block: 12px;
+}
+.ns-editor {
+  background: #f6f9ff;
+}
+.ns-editor h2:first-child {
+  margin-top: 0;
+}
+.ns-editor label {
+  display: block;
+  margin: 24px 0 10px;
+}
+.ns-editor .ns-output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.ns-editor .ns-buttons + p {
+  font-size: 14px;
+  margin-top: 18px;
+}
+.ns-about {
+  max-width: 680px;
+}
+.ns-about h2 {
+  font-size: 28px;
+}
+@media (max-width: 1100px) {
+  .ns-wrap {
+    width: 91%;
+  }
+  .ns-head nav {
+    gap: 18px;
+    margin: 0;
+  }
+  .ns-actions {
+    gap: 16px;
+  }
+  .ns-grid {
+    gap: 14px;
+  }
+  .ns-card a > div + div {
+    padding: 17px;
+  }
+  .ns-card h3 {
+    font-size: 18px;
+  }
+  .ns-btn:not(.ns-small) {
+    font-size: 15px;
+    padding-inline: 19px;
+    min-height: 51px;
+  }
+  .ns-how .ns-wrap,
+  .ns-faq {
+    gap: 5%;
+  }
+}
+@media (max-width: 950px) {
+  .ns-head .ns-wrap {
+    height: 72px;
+  }
+  .ns-head .ns-wrap > nav,
+  .ns-saved span,
+  .ns-head details:not([open]) nav {
+    display: none;
+  }
+  .ns-head details {
+    display: block;
+  }
+  .ns-head summary {
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 44px;
+  }
+  .ns-head details[open] svg:first-child,
+  .ns-head details:not([open]) svg + svg {
+    display: none;
+  }
+  .ns-head details nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: white;
+    display: grid;
+    padding: 18px 5%;
+    gap: 0;
+    box-shadow: 0 12px 24px #17316c16;
+  }
+  .ns-buttons {
+    gap: 10px;
+  }
+  .ns-copy .ns-btn:not(.ns-small) {
+    font-size: 14px;
+    padding-inline: 14px;
+    gap: 7px;
+  }
+  .ns-copy > p {
+    font-size: 16px;
+    max-width: 96%;
+  }
+  .ns-perks {
+    font-size: 13px;
+    gap: 14px;
+  }
+  .ns-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .ns-card h3 {
+    font-size: 21px;
+  }
+  .ns-foot .ns-wrap {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .ns-foot .ns-wrap > div:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 740px) {
+  .ns-wrap {
+    width: 89%;
+  }
+  .ns-head .ns-wrap {
+    height: 66px;
+    width: 92%;
+  }
+  .ns-logo {
+    font-size: 21px;
+    gap: 1px;
+  }
+  .ns-logo img {
+    width: 37px;
+  }
+  .ns-actions {
+    gap: 12px;
+  }
+  .ns-small {
+    font-size: 13px;
+    min-height: 39px;
+    padding: 0 12px;
+    gap: 5px;
+  }
+  .ns-actions summary {
+    width: 28px;
+  }
+  .ns-hero {
+    background:
+      radial-gradient(ellipse 95% 48% at 50% 75%, #cadeff, transparent),
+      linear-gradient(white, #eff6ff);
+  }
+  .ns-hero:before {
+    mask-image: linear-gradient(transparent 36%, black);
+  }
+  .ns-hero .ns-wrap {
+    display: flex;
+    flex-direction: column;
+    padding: 42px 0 24px;
+  }
+  .ns-copy {
+    text-align: center;
+  }
+  .ns-badge {
+    margin: auto;
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .ns-hero h1 {
+    font-size: clamp(43px, 11.95vw, 70px);
+    margin: 18px 0 15px;
+  }
+  .ns-copy > p {
+    font-size: 16px;
+    max-width: 440px;
+    margin: auto;
+    line-height: 1.53;
+  }
+  .ns-copy .ns-buttons,
+  .ns-perks {
+    justify-content: center;
+  }
+  .ns-copy .ns-buttons {
+    margin-top: 23px;
+  }
+  .ns-copy .ns-btn:not(.ns-small) {
+    padding: 0 13px;
+    min-height: 47px;
+    border-radius: 11px;
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+  .ns-perks {
+    margin-top: 15px;
+    font-size: 12px;
+  }
+  .ns-perks svg {
+    width: 14px;
+  }
+  .ns-stage {
+    position: relative;
+    transform: none;
+    top: auto;
+    right: auto;
+    width: min(100%, 430px);
+    margin-top: 10px;
+  }
+  .ns-featured {
+    padding: 35px 0 55px;
+  }
+  .ns-row {
+    margin-bottom: 20px;
+  }
+  .ns-row h2 {
+    font-size: clamp(21px, 5.6vw, 30px);
+  }
+  .ns-row .ns-link {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .ns-how .ns-wrap,
+  .ns-detail,
+  .ns-faq {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-block: 50px;
+  }
+  .ns-detail {
+    padding: 25px 0;
+  }
+  .ns-page {
+    padding: 40px 0 60px;
+  }
+  .ns-page > p {
+    font-size: 16px;
+  }
+  .ns-filter button {
+    font-size: 13px;
+    padding: 9px 13px;
+  }
+  .ns-filter > div {
+    gap: 7px;
+  }
+  .ns-foot .ns-wrap {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+  }
+  .ns-faq summary {
+    font-size: 16px;
+    gap: 15px;
+  }
+  .ns-faq summary svg {
+    flex-shrink: 0;
+  }
+  .ns-editor {
+    padding: 20px;
+  }
+  .ns-editor .ns-btn {
+    width: 100%;
+  }
+}
+@media (max-width: 540px) {
+  .ns-grid {
+    grid-template-columns: 1fr;
+  }
+  .ns-card a > div + div {
+    padding: 22px;
+  }
+  .ns-art {
+    aspect-ratio: 1.85;
+  }
+  .ns-art img {
+    width: 66%;
+  }
+}
+@media (max-width: 380px) {
+  .ns-actions {
+    gap: 9px;
+  }
+  .ns-small svg {
+    display: none;
+  }
+  .ns-copy .ns-btn:not(.ns-small) {
+    padding-inline: 10px;
+  }
+  .ns-row .ns-link {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ns-btn,
+  .ns-card {
+    transition: none;
+  }
+  .ns-btn:hover,
+  .ns-card:hover {
+    transform: none;
+  }
+}
+
+.ns-bot canvas[data-active] {
+  opacity: 1;
+}
+.ns-guide p {
+  margin: 12px 0 24px;
+}
+.ns-guide .ns-link {
+  margin: 0 0 30px;
+}
+.ns-reading {
+  border-left: 3px solid var(--blue);
+  background: #f3f7fe;
+  padding: 20px;
+}
+.ns-editor .ns-apps {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-top: 15px;
+}
+.ns-apps a {
+  color: var(--blue);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.ns-copy > p {
+  text-wrap: pretty;
+}
+@media (max-width: 380px) {
+  .ns-head .ns-logo {
+    font-size: 19px;
+  }
+}

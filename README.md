@@ -1,11 +1,27 @@
-# NewSystem — Build Your Own Business System with AI
+# NewSystem — AI Agents Toolkit
 
-> **Describe Your Business. Generate Your System. Build It With AI.**
+[NewSystem](https://newsystem.space/) helps people adapt reusable AI instructions to real tasks. The public toolkit works without an account, a database or model credentials. Visitors review the template and choose where to run it. NewSystem does not run autonomous jobs on their behalf.
+
+## Public experience
+
+- The home page serves static HTML. A dynamically imported Three.js scene animates the original robot. A locally rendered WebP covers reduced motion, data saving, JavaScript failure and WebGL context loss.
+- `/ai-agents-toolkit` lists templates by task and category. Each stable slug has pre-rendered instructions, a sample brief, an illustrative result, editable context and a text download.
+- `/prompt-library` offers quick single-task prompts. Only bookmark slugs persist in the browser. The editor does not send its contents to a server.
+- `/guides/ai-agent-brief` is an Indonesian walkthrough linked from the blog. Blog publication remains in the existing CMS.
+
+## Editing and releasing
+
+Edit `lib/data/agents.ts` on a branch. Keep unique slugs stable and add a redirect in Next configuration before changing one. The first four agents are featured. Keep the meeting example on the home page consistent with that record. Update the typed fields for task, summary, inputs, workflow and example. The catalog, detail pages, sitemap, metadata and JSON-LD are generated on build. New public templates are maintained in Git separately from CMS-managed blog posts. Never put private briefs or secrets in the repository.
+
+Use `pnpm install --frozen-lockfile` and `pnpm dev` for local preview. Leave `NEXT_PUBLIC_SITE_URL` unset for canonical URLs on newsystem.space. Run the checks below, then start the production build with `pnpm start` and run `PLAYWRIGHT_TEST_BASE_URL=http://localhost:3000 pnpm test:e2e`. Verify the homepage, catalog, sample agent and sitemap on the deployed domain. Revert the release commit on main and redeploy to roll back. No database migration is needed for the toolkit.
+
+The provider marks in `public/team` come from @lobehub/icons-static-svg 1.107.0 under the [MIT license](public/team/icons-license.txt). They identify example apps. Robot geometry, shaders and studio lighting live in `components/toolkit/robot.ts`.
+
+## System Builder
 
 NewSystem transforms your business workflows, guided intake answers, and supporting documents into a complete 15-part system blueprint and personalized AI-ready build prompts (Quick Prototype & Complete System) plus a downloadable 20-file ZIP build package for external AI coding platforms.
 
 ## Key Capabilities
-- **Public Marketing Experience (`/`)**: 7-section AI Business System Generator website with interactive 3D blueprint preview, 14 industries (+ custom "Other"), 15 system possibilities, and 6 AI platforms.
 - **Customer Workspace (`/workspace`, `/login`, `/register`)**: Multi-tenant isolated workspaces, multi-project management, duplicate/delete, and a **1-click isolated Demo Sandbox** pre-loaded with the flagship 70-answer **"NewSystem Built With NewSystem"** POC.
 - **Guided Intake Wizard (`/workspace/[id]/intake`)**: 10 sections, 70 non-technical questions with debounced autosave, conditional logic, industry hints, recommended defaults, skip, and review screen.
 - **Document Upload Center (`/workspace/[id]/documents`)**: Private tenant-scoped file storage (outside `public/`), extension/MIME/size validation, prompt-injection & accidental secret scanning, and structured document analysis.
@@ -18,7 +34,6 @@ NewSystem transforms your business workflows, guided intake answers, and support
 ## Local Development
 
 ```bash
-cp .env.example .env.local
 pnpm install
 pnpm dev
 ```

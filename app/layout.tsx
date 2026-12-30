@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "./toolkit.css";
 import { SiteShell } from "@/components/marketing/SiteShell";
 
 const inter = Inter({
@@ -14,22 +15,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "NewSystem — Build Your Own Business System with AI",
+    default: "NewSystem — AI Agents Toolkit & Prompt Library",
     template: "%s | NewSystem",
   },
   description:
-    "Describe Your Business. Generate Your System. Build It With AI. Transform your business workflows, requirements, and documents into complete system blueprints and AI-ready build prompts.",
-  keywords: [
-    "NewSystem",
-    "AI Business System Generator",
-    "Build Business Software with AI",
-    "Google AI Studio Build",
-    "System Blueprint Generator",
-    "No-Code Business System",
-    "Custom ERP Generator",
-    "POS Generator",
-    "AI Prompt Generator for Business",
-  ],
+    "Customizable AI agent templates and quick prompts for everyday work.",
   authors: [{ name: "NewSystem Team" }],
   creator: "NewSystem",
   publisher: "NewSystem",
@@ -37,30 +27,6 @@ export const metadata: Metadata = {
   icons: {
     icon: "/brand/app-icon.png",
     apple: "/brand/app-icon.png",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    title: "NewSystem — Stop Searching for Software. Start Building Your Own.",
-    description:
-      "Tell us how your business works. NewSystem transforms your ideas, workflows, and requirements into a complete system that your AI can build.",
-    siteName: "NewSystem",
-    images: [
-      {
-        url: "/brand/logo-with-tagline.png",
-        width: 1200,
-        height: 630,
-        alt: "NewSystem — Describe Your Business. Generate Your System. Build It With AI.",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "NewSystem — Build Your Own Business System with AI",
-    description:
-      "Describe Your Business. Generate Your System. Build It With AI.",
-    images: ["/brand/logo-with-tagline.png"],
   },
   robots: {
     index: true,
@@ -80,12 +46,7 @@ export default function RootLayout({
     url: siteUrl,
     logo: `${siteUrl}/brand/logo-horizontal-light.png`,
     description:
-      "AI-Powered Business System Generator that turns business requirements into complete blueprints and AI-ready build prompts.",
-    foundingDate: "2026",
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "ID",
-    },
+      "NewSystem creates customizable AI agent templates, prompts and tools for business workflows.",
     sameAs: ["https://github.com/slaks37/newsystem"],
   };
 
@@ -94,12 +55,19 @@ export default function RootLayout({
     "@type": "WebSite",
     name: "NewSystem",
     url: siteUrl,
-    description: "Describe Your Business. Generate Your System. Build It With AI.",
+    description: "AI agent templates and prompts for everyday work.",
   };
 
   return (
     <html lang="en" className={inter.variable}>
       <head>
+        <noscript>
+          <style>
+            {
+              ".ns-filter,.ns-save,.ns-interactive,.ns button.ns-btn{display:none}"
+            }
+          </style>
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }}
@@ -109,7 +77,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }}
         />
       </head>
-      <body className="min-h-screen flex flex-col font-sans antialiased text-slate-900 bg-slate-50 selection:bg-brand-blue selection:text-white">
+      <body className="min-h-screen flex flex-col font-sans antialiased text-slate-900 bg-white selection:bg-brand-blue selection:text-white">
         <SiteShell>{children}</SiteShell>
       </body>
     </html>

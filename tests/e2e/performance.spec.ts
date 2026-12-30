@@ -72,19 +72,13 @@ for (const viewport of [
   });
 }
 
-test("desktop reduced motion has no GSAP transform dependency", async ({
+test("desktop reduced motion retains poster and skips WebGL", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.locator("#scene-execution").scrollIntoViewIfNeeded();
-  await expect(page.locator("#scene-execution h2")).toBeVisible();
-  expect(
-    await page
-      .locator(".enterprise-canvas-column .enterprise-map")
-      .getAttribute("style"),
-  ).toBeNull();
-  await expect(
-    page.locator(".enterprise-canvas-column [data-canvas-phase]"),
-  ).toHaveAttribute("data-canvas-phase", "execution");
+  await expect(page.locator(".ns-bot img")).toBeVisible();
+  await expect(page.locator("canvas[data-active]")).toHaveCount(0);
+  await page.locator(".ns-copy a[href='#how-it-works']").click();
+  await expect(page.locator("#how-it-works h2")).toBeInViewport();
 });

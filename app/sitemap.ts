@@ -1,3 +1,4 @@
+import { agents } from "@/lib/data/agents";
 import { MetadataRoute } from "next";
 import { MODULES_MAP } from "@/lib/data/modules";
 import { SOLUTIONS_MAP } from "@/lib/data/solutions";
@@ -16,6 +17,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 1. Static marketing routes
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}`, changeFrequency: "daily", priority: 1.0 },
+    ...[
+      "/ai-agents-toolkit",
+      "/prompt-library",
+      "/platforms",
+      "/guides/google-ai-studio",
+      "/guides/ai-agent-brief",
+      ...agents.map((a) => "/ai-agents-toolkit/" + a.slug),
+    ].map((path) => ({ url: siteUrl + path })),
     { url: `${siteUrl}/platform`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/copilot`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/modules`, changeFrequency: "weekly", priority: 0.8 },
@@ -104,6 +113,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
   } catch (err) {
     console.error("Error generating dynamic routes for sitemap:", err);
-    throw err;
+    return [...staticRoutes, ...moduleRoutes, ...solutionRoutes];
   }
 }

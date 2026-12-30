@@ -40,9 +40,9 @@ export async function GET() {
   const rssFeed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>NewSystem Blog &amp; Wawasan Manufaktur</title>
+    <title>NewSystem | Panduan AI dan Operasional Bisnis</title>
     <link>${siteUrl}/blog</link>
-    <description>Artikel dan wawasan operasional sistem manufaktur modern, ERP, MES, dan kalkulasi HPP aktual dari NewSystem.</description>
+    <description>Artikel tentang alur kerja, penggunaan AI dan operasional bisnis dari NewSystem.</description>
     <language>id-ID</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml"/>

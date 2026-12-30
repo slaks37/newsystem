@@ -81,8 +81,10 @@ export function LeadForm({
           company: formData.company,
           industry: formData.industry,
           plantCount: Number(formData.plantCount),
-          employeeRange: formData.employeeRange,
-          productionType: formData.productionType,
+          employeeRange:
+            variant === "CONTACT" ? undefined : formData.employeeRange,
+          productionType:
+            variant === "CONTACT" ? undefined : formData.productionType,
           businessProblem: formData.businessProblem,
           sourcePage,
           consent: formData.consent,
@@ -130,10 +132,10 @@ export function LeadForm({
           Terima Kasih, Data Berhasil Dikirimkan
         </h3>
         <p className="text-sm text-slate-600 max-w-md mx-auto mb-6">
-          Tim arsitek solusi NewSystem telah menerima data Anda dan akan
-          menghubungi email bisnis{" "}
+          Tim NewSystem telah menerima data Anda dan akan menghubungi email
+          bisnis{" "}
           <strong className="text-slate-900">{formData.businessEmail}</strong>{" "}
-          untuk mengagendakan diskusi pemetaan proses bisnis pabrik Anda.
+          untuk menindaklanjuti pesan Anda.
         </p>
         <Button
           variant="outline"
@@ -215,7 +217,7 @@ export function LeadForm({
             htmlFor={`${formId}-businessEmail`}
             className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5"
           >
-            Email Bisnis Pabrik <span className="text-rose-500">*</span>
+            Email Bisnis <span className="text-rose-500">*</span>
           </label>
           <input
             id={`${formId}-businessEmail`}
@@ -237,13 +239,13 @@ export function LeadForm({
             htmlFor={`${formId}-company`}
             className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5"
           >
-            Nama Perusahaan / Pabrik <span className="text-rose-500">*</span>
+            Nama Perusahaan <span className="text-rose-500">*</span>
           </label>
           <input
             id={`${formId}-company`}
             type="text"
             required
-            placeholder="PT / CV Nama Pabrik"
+            placeholder="Nama bisnis Anda"
             value={formData.company}
             onChange={(e) =>
               setFormData({ ...formData, company: e.target.value })
@@ -272,60 +274,63 @@ export function LeadForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label
-            htmlFor={`${formId}-industry`}
-            className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5"
-          >
-            Sektor Industri
-          </label>
-          <select
-            id={`${formId}-industry`}
-            value={formData.industry}
-            onChange={(e) =>
-              setFormData({ ...formData, industry: e.target.value })
-            }
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-blue focus:border-brand-blue outline-none transition-colors"
-          >
-            <option value="General Manufacturing">General Manufacturing</option>
-            <option value="Food & Beverage">Food & Beverage (F&B)</option>
-            <option value="Garment & Tekstil">Garment & Tekstil</option>
-            <option value="Furniture & Assembly">Furnitur & Assembly</option>
-            <option value="Batch Chemical / Pharma">
-              Batch Chemical / Pharma
-            </option>
-            <option value="Discrete Electronics / Metal">
-              Discrete Component
-            </option>
-            <option value="Lainnya">Industri Lainnya</option>
-          </select>
-        </div>
+      {variant !== "CONTACT" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor={`${formId}-industry`}
+              className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5"
+            >
+              Sektor Industri
+            </label>
+            <select
+              id={`${formId}-industry`}
+              value={formData.industry}
+              onChange={(e) =>
+                setFormData({ ...formData, industry: e.target.value })
+              }
+              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-blue focus:border-brand-blue outline-none transition-colors"
+            >
+              <option value="General Manufacturing">
+                General Manufacturing
+              </option>
+              <option value="Food & Beverage">Food & Beverage (F&B)</option>
+              <option value="Garment & Tekstil">Garment & Tekstil</option>
+              <option value="Furniture & Assembly">Furnitur & Assembly</option>
+              <option value="Batch Chemical / Pharma">
+                Batch Chemical / Pharma
+              </option>
+              <option value="Discrete Electronics / Metal">
+                Discrete Component
+              </option>
+              <option value="Lainnya">Industri Lainnya</option>
+            </select>
+          </div>
 
-        <div>
-          <label
-            htmlFor={`${formId}-plantCount`}
-            className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5"
-          >
-            Jumlah Fasilitas Pabrik (Plants)
-          </label>
-          <select
-            id={`${formId}-plantCount`}
-            value={formData.plantCount}
-            onChange={(e) =>
-              setFormData({ ...formData, plantCount: Number(e.target.value) })
-            }
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-blue focus:border-brand-blue outline-none transition-colors"
-          >
-            <option value={1}>1 Pabrik (Single Plant)</option>
-            <option value={2}>2 Pabrik</option>
-            <option value={3}>3 Pabrik</option>
-            <option value={5}>4 - 10 Pabrik (Multi-Plant)</option>
-            <option value={15}>Lebih dari 10 Pabrik</option>
-          </select>
+          <div>
+            <label
+              htmlFor={`${formId}-plantCount`}
+              className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5"
+            >
+              Jumlah Fasilitas Pabrik (Plants)
+            </label>
+            <select
+              id={`${formId}-plantCount`}
+              value={formData.plantCount}
+              onChange={(e) =>
+                setFormData({ ...formData, plantCount: Number(e.target.value) })
+              }
+              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-blue focus:border-brand-blue outline-none transition-colors"
+            >
+              <option value={1}>1 Pabrik (Single Plant)</option>
+              <option value={2}>2 Pabrik</option>
+              <option value={3}>3 Pabrik</option>
+              <option value={5}>4 - 10 Pabrik (Multi-Plant)</option>
+              <option value={15}>Lebih dari 10 Pabrik</option>
+            </select>
+          </div>
         </div>
-      </div>
-
+      )}
       {variant !== "CONTACT" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -385,12 +390,18 @@ export function LeadForm({
         >
           {variant === "DESIGN_PARTNER"
             ? "Tantangan Utama / Titik Paling Sakit Saat Ini di Pabrik"
-            : "Tantangan Operasional yang Ingin Diatasi"}
+            : variant === "CONTACT"
+              ? "Pesan Anda"
+              : "Tantangan Operasional yang Ingin Diatasi"}
         </label>
         <textarea
           id={`${formId}-businessProblem`}
           rows={3}
-          placeholder="Ceritakan proses yang masih manual, selisih stok, perhitungan HPP, atau hambatan koordinasi antar tim..."
+          placeholder={
+            variant === "CONTACT"
+              ? "Bagaimana kami bisa membantu Anda?"
+              : "Ceritakan proses yang masih manual, selisih stok, perhitungan HPP, atau hambatan koordinasi antar tim..."
+          }
           value={formData.businessProblem}
           onChange={(e) =>
             setFormData({ ...formData, businessProblem: e.target.value })
@@ -433,6 +444,8 @@ export function LeadForm({
           </span>
         ) : variant === "DESIGN_PARTNER" ? (
           "Daftar Program Validasi Design Partner"
+        ) : variant === "CONTACT" ? (
+          "Kirim pesan"
         ) : (
           "Jadwalkan Diskusi Pemetaan Proses Pabrik"
         )}

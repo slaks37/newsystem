@@ -36,11 +36,6 @@ export default function AdminLoginPage() {
     }
   };
 
-  const fillQuickAccount = (e: string, p: string) => {
-    setEmail(e);
-    setPassword(p);
-  };
-
   return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 sm:p-10 border border-slate-200">
@@ -55,7 +50,7 @@ export default function AdminLoginPage() {
           </div>
           <h1 className="text-xl font-bold text-slate-900">Portal CMS & Editorial</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Masuk untuk mengelola artikel, alur review, dan prospek pabrik.
+            Masuk untuk mengelola artikel, alur review, dan pesan masuk.
           </p>
         </div>
 
@@ -113,44 +108,6 @@ export default function AdminLoginPage() {
           </Button>
         </form>
 
-        {/* Quick Testing Demo Credentials */}
-        <div className="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-500">
-          <p className="font-semibold text-slate-700 mb-2">Akun Uji Coba RBAC Terdaftar:</p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => fillQuickAccount("admin@newsystem.id", "NewSystemAdmin2026!")}
-              className="p-2 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition-colors"
-            >
-              <span className="font-bold text-slate-800 block">Superadmin</span>
-              <span className="text-[10px] text-slate-500">admin@newsystem.id</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickAccount("editor@newsystem.id", "NewSystemEditor2026!")}
-              className="p-2 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition-colors"
-            >
-              <span className="font-bold text-slate-800 block">Editor</span>
-              <span className="text-[10px] text-slate-500">editor@newsystem.id</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickAccount("reviewer@newsystem.id", "NewSystemReviewer2026!")}
-              className="p-2 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition-colors"
-            >
-              <span className="font-bold text-slate-800 block">Reviewer</span>
-              <span className="text-[10px] text-slate-500">reviewer@newsystem.id</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickAccount("marketing@newsystem.id", "NewSystemMarketing2026!")}
-              className="p-2 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition-colors"
-            >
-              <span className="font-bold text-slate-800 block">Lead Manager</span>
-              <span className="text-[10px] text-slate-500">marketing@newsystem.id</span>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

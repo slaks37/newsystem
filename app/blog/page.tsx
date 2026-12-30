@@ -32,27 +32,27 @@ export async function generateMetadata({
     params.set("page", String(pageNumber));
   const canonical = `${siteUrl}/blog${params.size ? `?${params}` : ""}`;
   return {
-    title: "Blog & Wawasan Operasional Manufaktur Modern",
+    title: "Panduan AI dan Operasional Bisnis",
     description:
-      "Pusat pengetahuan manufaktur: panduan praktis ERP, MES shop floor, cara kalkulasi HPP aktual, manajemen inventori lot/batch, dan AI industri dari tim arsitek NewSystem.",
+      "Panduan praktis untuk menggunakan AI, menyusun instruksi agen dan mengelola proses bisnis, termasuk ERP, inventori dan operasional pabrik.",
     robots: q ? { index: false, follow: true } : { index: true, follow: true },
     alternates: {
       canonical: canonical,
     },
     openGraph: {
-      title: "Blog & Wawasan Operasional Manufaktur Modern | NewSystem",
+      title: "Panduan AI dan Operasional Bisnis | NewSystem",
       description:
-        "Panduan mendalam ERP, MES shop floor, dan kalkulasi HPP riil untuk pabrik manufaktur di Indonesia.",
+        "Panduan praktis untuk menggunakan AI, menyusun instruksi agen dan mengelola proses bisnis, termasuk ERP, inventori dan operasional pabrik.",
       url: `${siteUrl}/blog`,
       type: "website",
-      images: ["/brand/logo-with-tagline.png"],
+      images: ["/team/share.jpg"],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Blog & Wawasan Operasional Manufaktur Modern | NewSystem",
+      title: "Panduan AI dan Operasional Bisnis | NewSystem",
       description:
-        "Panduan mendalam ERP, MES shop floor, dan kalkulasi HPP riil untuk pabrik modern.",
-      images: ["/brand/logo-with-tagline.png"],
+        "Panduan praktis untuk menggunakan AI, menyusun instruksi agen dan mengelola proses bisnis, termasuk ERP, inventori dan operasional pabrik.",
+      images: ["/team/share.jpg"],
     },
   };
 }
@@ -95,6 +95,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
     ? blogPosts.filter((p) => p.id !== featuredArticle.id)
     : blogPosts;
 
+  const showGuide = !cat && currentPage === 1 && (!q || "cara menyusun instruksi ai agent untuk merangkum rapat catatan notulen".includes(q.trim().toLowerCase()));
   const totalPages = Math.ceil(totalCount / pageSize);
   const pageHref = (target: number) => {
     const params = new URLSearchParams();
@@ -111,15 +112,13 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-brand-blue mb-4">
             <BookOpen className="w-3.5 h-3.5 text-brand-blue" />
-            <span>Pusat Pengetahuan Manufaktur</span>
+            <span>Blog NewSystem</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
-            Wawasan Teknis & Panduan Operasional Pabrik
+            Panduan AI dan Operasional Bisnis
           </h1>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            Artikel orisinal, analisis alur ERP & MES, metodologi HPP aktual,
-            dan strategi transisi digital pabrik dari tim arsitek sistem
-            NewSystem.
+            Pelajari cara menggunakan AI untuk pekerjaan sehari-hari dan temukan panduan teknis untuk operasional bisnis.
           </p>
         </div>
 
@@ -144,7 +143,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
               type="text"
               name="q"
               defaultValue={q || ""}
-              placeholder="Cari topik HPP, ERP, MES, alur kerja, inventori, scrap..."
+              placeholder="Cari artikel operasional bisnis..."
               className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-blue focus:bg-white transition-all text-slate-900 placeholder:text-slate-400"
             />
             {cat && <input type="hidden" name="cat" value={cat} />}
@@ -188,6 +187,11 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
         </div>
       </div>
 
+      {showGuide && <article><Link href="/guides/ai-agent-brief" className="block bg-blue-50 rounded-3xl p-8">
+        <span className="font-semibold text-sm text-brand-blue">Panduan praktis AI</span>
+        <h2 className="mt-3 text-2xl font-bold">Cara menyusun instruksi AI agent untuk merangkum rapat</h2>
+        <p className="mt-3 text-slate-600">Coba contoh catatan rapat, susun instruksi, lalu periksa keputusan dan tenggatnya.</p>
+      </Link></article>}
       {/* Featured Hero Article (Katana MRP style) */}
       {featuredArticle && (
         <section className="bg-gradient-to-br from-slate-900 via-navy to-slate-950 rounded-3xl p-6 sm:p-10 lg:p-12 text-white shadow-xl relative overflow-hidden">
@@ -254,7 +258,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
       )}
 
       {/* Main Articles Grid */}
-      <section className="space-y-6">
+      {(regularPosts.length > 0 || (!showGuide && !featuredArticle)) && <section className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-slate-900">
             {cat
@@ -332,7 +336,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
             ))}
           </div>
         )}
-      </section>
+      </section>}
 
       {totalPages > 1 && <nav aria-label="Halaman artikel" className="flex items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm">
         {currentPage > 1 ? <Link href={pageHref(currentPage - 1)}>← Sebelumnya</Link> : <span />}
@@ -347,10 +351,10 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
             <Mail className="w-6 h-6" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Ikuti Wawasan Operasional Manufaktur
+            Ikuti perkembangan NewSystem
           </h2>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Daftarkan email Anda untuk menerima pembaruan artikel tentang HPP, shop floor, dan pengembangan NewSystem.
+            Daftarkan email Anda untuk menerima pembaruan artikel dari NewSystem.
           </p>
 
           <NewsletterForm />

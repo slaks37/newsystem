@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCustomerContext } from "@/lib/auth/customer";
 import { AuthForm } from "@/components/workspace/AuthForm";
 
+export const metadata = { title: "Register", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage() {

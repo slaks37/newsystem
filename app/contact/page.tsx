@@ -5,9 +5,9 @@ import { LeadForm } from "@/components/marketing/LeadForm";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
-  title: "Hubungi Kami — Konsultasi & Pemetaan Proses Pabrik",
+  title: "Hubungi Tim NewSystem | AI Agents Toolkit",
   description:
-    "Diskusikan tantangan operasional, integrasi alur kerja, dan kebutuhan sistem manufaktur Anda bersama Stefen dan tim konsultan teknis NewSystem.",
+    "Diskusikan penggunaan AI, usulkan template agen baru, atau kirim masukan tentang NewSystem.",
 };
 
 export default function ContactPage() {
@@ -20,10 +20,10 @@ export default function ContactPage() {
             Konsultasi & Kemitraan
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
-            Mari Diskusikan Alur Operasional Pabrik Anda
+            Hubungi tim NewSystem
           </h1>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            Apakah Anda ingin memetakan alur dari pesanan penjualan ke job order, menyelesaikan selisih inventori, atau menghitung HPP aktual? Tim arsitek solusi NewSystem siap berdiskusi.
+            Ceritakan pekerjaan yang ingin Anda bantu dengan AI, usulkan template agen baru, atau kirim masukan tentang NewSystem.
           </p>
         </div>
       </section>
@@ -38,7 +38,7 @@ export default function ContactPage() {
                 Informasi Kantor & Kontak
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                Hubungi kami langsung untuk konsultasi kebutuhan sistem manufaktur Anda. Tim kami melayani pabrik di seluruh kawasan industri Indonesia.
+                Pilih WhatsApp, telepon, atau email untuk menghubungi tim kami.
               </p>
             </div>
 
@@ -55,13 +55,13 @@ export default function ContactPage() {
               <div>
                 <h3 className="text-xl font-bold text-slate-900">Stefen</h3>
                 <p className="text-xs text-slate-600">
-                  Solusi Operasional & Kemitraan Pabrik NewSystem
+                  AI & Kemitraan NewSystem
                 </p>
               </div>
 
               <div className="space-y-2.5 pt-1">
                 <a
-                  href="https://wa.me/6282296756759?text=Halo%20Stefen%2C%20saya%20tertarik%20untuk%20berdiskusi%20tentang%20kebutuhan%20sistem%20pabrik%20di%20NewSystem"
+                  href="https://wa.me/6282296756759?text=Halo%20Stefen%2C%20saya%20tertarik%20untuk%20berdiskusi%20tentang%20penggunaan%20AI%20di%20NewSystem"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors shadow-sm"
@@ -137,14 +137,14 @@ export default function ContactPage() {
           {/* Form Side */}
           <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xl">
             <h2 className="text-xl font-bold text-slate-900 mb-2">
-              Jadwalkan Diskusi & Demonstrasi
+              Kirim pesan
             </h2>
             <p className="text-xs text-slate-500 mb-6">
-              Lengkapi formulir di bawah ini untuk membantu kami memahami profil industri dan tantangan operasional Anda. Data Anda akan langsung diterima oleh Stefen dan tim solusi kami.
+              Hindari menyertakan data pelanggan, kata sandi, atau informasi rahasia.
             </p>
 
             <LeadForm
-              variant="DEMO_REQUEST"
+              variant="CONTACT" defaultIndustry="AI Toolkit"
               sourcePage="/contact"
             />
           </div>
