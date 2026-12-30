@@ -7,11 +7,27 @@ import { accountVersion,setSessionCookie } from "@/lib/auth/session";
 import { UserRole } from "@/lib/auth/rbac";
 import crypto from "crypto";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { verifySameOrigin } from "@/lib/security/http";
+
+// Precomputed dummy bcrypt hash to equalize response timing when an email is not found
+const DUMMY_HASH =
+  "$2a$12$C6UzMDM.H6dfI/f/IKcEeO7H/kJ9oR9aP4mM0N7r1eX7bS6nB6C8e";
 
 export async function POST(req: NextRequest) {
   try {
-    if (!checkRateLimit("login:" + getClientIp(req), 10).allowed)
-      return NextResponse.json({ error: "Coba lagi nanti." }, { status: 429 });
+    const csrf = verifySameOrigin(req);
+    if (!csrf.ok) {
+      return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+    }
+
+    const clientIp = getClientIp(req);
+    if (!checkRateLimit("login:ip:" + clientIp, 10, 60_000).allowed) {
+      return NextResponse.json(
+        { error: "Terlalu banyak percobaan. Coba lagi dalam 1 menit." },
+        { status: 429 },
+      );
+    }
+
     const launcher = req.headers
       .get("content-type")
       ?.startsWith("application/x-www-form-urlencoded");
@@ -32,16 +48,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+    if (
+      !checkRateLimit("login:acct:" + normalizedEmail, 8, 5 * 60_000).allowed
+    ) {
+      return NextResponse.json(
+        { error: "Terlalu banyak percobaan pada akun ini. Coba lagi nanti." },
+        { status: 429 },
+      );
+    }
+
     const db = getDatabase();
     const [user] = await db
       .select()
       .from(users)
-      .where(eq(users.email, email.toLowerCase().trim()))
+      .where(eq(users.email, normalizedEmail))
       .limit(1);
 
     if (!user || !user.active || user.role === "CUSTOMER") {
+      await bcrypt.compare(password, DUMMY_HASH);
       return NextResponse.json(
-        { error: "Akun tidak ditemukan atau tidak aktif." },
+        { error: "Email atau password tidak valid." },
         { status: 401 },
       );
     }
@@ -49,7 +76,7 @@ export async function POST(req: NextRequest) {
     const passwordMatch = await bcrypt.compare(password, user.passwordHash);
     if (!passwordMatch) {
       return NextResponse.json(
-        { error: "Password yang Anda masukkan salah." },
+        { error: "Email atau password tidak valid." },
         { status: 401 },
       );
     }

@@ -1,11 +1,24 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
+import {
+  DEFAULT_WEBSITE_CONFIG,
+  type HeroVisualConfig,
+} from "@/lib/cms/site-config-schema";
 
-export function Stage() {
+export function Stage({
+  visual = DEFAULT_WEBSITE_CONFIG.heroVisual,
+}: {
+  visual?: HeroVisualConfig;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const use3D = visual.mode === "3d-robot";
+  const variant = Math.max(0, Math.min(6, visual.robotVariant ?? 0));
+
   useEffect(() => {
-    const canvas = ref.current!;
+    if (!use3D) return;
+    const canvas = ref.current;
+    if (!canvas) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const network = navigator as Navigator & {
       connection?: { saveData?: boolean };
@@ -66,7 +79,7 @@ export function Stage() {
       try {
         const { robot } = await import("./robot");
         if (removed || reduce.matches) return;
-        view = robot(canvas);
+        view = robot(canvas, variant);
         resize();
         size.observe(canvas);
         observer.observe(canvas);
@@ -95,38 +108,48 @@ export function Stage() {
       reduce.removeEventListener("change", motion);
       canvas.removeEventListener("webglcontextlost", lost);
     };
-  }, []);
+  }, [use3D, variant]);
+
+  const badges = visual.floatingBadges?.length
+    ? visual.floatingBadges.slice(0, 4)
+    : DEFAULT_WEBSITE_CONFIG.heroVisual.floatingBadges;
+
   return (
     <div className="ns-stage" aria-hidden="true">
-      <div className="ns-orbit" />
-      <div className="ns-orbit second" />
-      <i className="ns-star" />
-      <i className="ns-star" />
-      <i className="ns-star" />
+      {visual.showOrbitRings && (
+        <>
+          <div className="ns-orbit" />
+          <div className="ns-orbit second" />
+          <i className="ns-star" />
+          <i className="ns-star" />
+          <i className="ns-star" />
+        </>
+      )}
       <div className="ns-mark">
         <Image
           priority
           unoptimized
-          src="/team/0.webp"
+          src={visual.robotImageUrl || "/team/0.webp"}
           width={1100}
           height={1100}
-          alt=""
+          alt={visual.robotAlt || ""}
+          style={{ objectFit: "contain" }}
         />
-        <canvas ref={ref} />
+        {use3D && <canvas ref={ref} />}
       </div>
-      {["openai", "claude-color", "gemini-color", "perplexity-color"].map(
-        (name, i) => (
-          <span className={"ns-tile tile" + i} key={name}>
+      {visual.showFloatingBadges &&
+        badges.map((badge, i) => (
+          <span className={"ns-tile tile" + i} key={badge.id || i}>
             <Image
               unoptimized
-              src={"/team/" + name + ".svg"}
+              src={badge.imageUrl}
               alt=""
               width={56}
               height={56}
+              style={{ objectFit: "contain" }}
             />
           </span>
-        ),
-      )}
+        ))}
     </div>
   );
 }

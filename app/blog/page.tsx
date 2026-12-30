@@ -5,7 +5,12 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { ArrowRight, Search } from "lucide-react";
 import { Cards, Artwork } from "./Cards";
-import { pageCopy } from "@/lib/cms/store";
+import {
+  getWebsiteConfig,
+  getLocalizedPageCopy,
+} from "@/lib/cms/site-config";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 import { getAllCategories, getPublishedPosts } from "@/lib/data/blog-service";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space";
@@ -20,28 +25,19 @@ export async function generateMetadata({
   if (Number.isSafeInteger(pageNumber) && pageNumber > 1)
     params.set("page", String(pageNumber));
   const canonical = `${siteUrl}/blog${params.size ? `?${params}` : ""}`;
-  return {
+
+  const base = await resolvePageMetadata("/blog", {
     title: "Panduan AI dan Operasional Bisnis",
     description:
       "Panduan menggunakan agen AI untuk HR, operasional, bisnis solo, dan pekerjaan sehari-hari. Coba langsung lalu bawa hasilnya ke aplikasi AI pilihanmu.",
-    robots: q ? { index: false, follow: true } : { index: true, follow: true },
+  });
+
+  return {
+    ...base,
+    robots: q ? { index: false, follow: true } : base.robots,
     alternates: {
-      canonical: canonical,
-    },
-    openGraph: {
-      title: "Panduan AI dan Operasional Bisnis | NewSystem",
-      description:
-        "Panduan menggunakan agen AI untuk HR, operasional, bisnis solo, dan pekerjaan sehari-hari. Coba langsung lalu bawa hasilnya ke aplikasi AI pilihanmu.",
-      url: `${siteUrl}/blog`,
-      type: "website",
-      images: ["/team/share.jpg"],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "Panduan AI dan Operasional Bisnis | NewSystem",
-      description:
-        "Panduan menggunakan agen AI untuk HR, operasional, bisnis solo, dan pekerjaan sehari-hari. Coba langsung lalu bawa hasilnya ke aplikasi AI pilihanmu.",
-      images: ["/team/share.jpg"],
+      ...base.alternates,
+      canonical,
     },
   };
 }
@@ -64,17 +60,22 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
   const pageSize = 7;
   const offset = (currentPage - 1) * pageSize;
 
-  const [allCategories, { posts: blogPosts, totalCount }] = await Promise.all([
-    getAllCategories(),
-    getPublishedPosts({
-      categorySlug: cat,
-      searchQuery: q,
-      limit: pageSize,
-      offset,
-    }),
-  ]);
+  const [allCategories, { posts: blogPosts, totalCount }, config] =
+    await Promise.all([
+      getAllCategories(),
+      getPublishedPosts({
+        categorySlug: cat,
+        searchQuery: q,
+        limit: pageSize,
+        offset,
+      }),
+      getWebsiteConfig(),
+    ]);
 
-  // Featured article (only on page 1 without active search)
+  const locale = await getRequestLocale(config.language);
+  const copy = getLocalizedPageCopy(config, locale);
+  const isId = locale === "id";
+
   const featuredArticle =
     !q && !cat && currentPage === 1
       ? blogPosts.find((p) => p.featured) || blogPosts[0]
@@ -84,7 +85,6 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
     ? blogPosts.filter((p) => p.id !== featuredArticle.id)
     : blogPosts;
 
-  const copy = await pageCopy();
   const totalPages = Math.ceil(totalCount / pageSize);
   const pageHref = (target: number) => {
     const params = new URLSearchParams();
@@ -107,17 +107,20 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
             defaultValue={q}
             name="q"
             type="search"
-            aria-label="Cari artikel"
-            placeholder="Cari artikel…"
+            aria-label={isId ? "Cari artikel" : "Search articles"}
+            placeholder={isId ? "Cari artikel…" : "Search articles…"}
           />
-          <button aria-label="Cari">
+          <button aria-label={isId ? "Cari" : "Search"}>
             <Search size={20} />
           </button>
         </form>
       </header>
-      <nav className="journal-topics" aria-label="Topik blog">
+      <nav
+        className="journal-topics"
+        aria-label={isId ? "Topik blog" : "Blog topics"}
+      >
         <Link href="/blog" aria-current={!cat}>
-          Semua
+          {isId ? "Semua" : "All"}
         </Link>
         {allCategories.slice(0, 4).map((c) => (
           <Link
@@ -129,7 +132,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
           </Link>
         ))}
         <details>
-          <summary>Topik lainnya</summary>
+          <summary>{isId ? "Topik lainnya" : "More topics"}</summary>
           {allCategories.slice(4).map((c) => (
             <Link key={c.slug} href={"/blog?cat=" + c.slug}>
               {c.name}
@@ -143,12 +146,13 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
             <div>
               <strong>
                 {featuredArticle.categoryName} ·{" "}
-                {featuredArticle.readingTimeMinutes} menit baca
+                {featuredArticle.readingTimeMinutes}{" "}
+                {isId ? "menit baca" : "min read"}
               </strong>
               <h2>{featuredArticle.title}</h2>
               <p>{featuredArticle.excerpt}</p>
               <span className="ns-btn ns-small">
-                Baca panduan <ArrowRight size={17} />
+                {isId ? "Baca panduan" : "Read guide"} <ArrowRight size={17} />
               </span>
             </div>
             <Artwork post={featuredArticle} />
@@ -157,34 +161,48 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
       )}
       <h2 className="journal-section">
         {q
-          ? "Hasil pencarian untuk “" + q + "”"
+          ? isId
+            ? `Hasil pencarian untuk “${q}”`
+            : `Search results for “${q}”`
           : cat
             ? allCategories.find((c) => c.slug === cat)?.name
-            : "Artikel terbaru"}
+            : isId
+              ? "Artikel terbaru"
+              : "Latest articles"}
       </h2>
       {!blogPosts.length && (
         <p>
-          Tidak ada artikel yang cocok.{" "}
-          <Link href="/blog">Lihat semua artikel</Link>
+          {isId ? "Tidak ada artikel yang cocok. " : "No matching articles. "}
+          <Link href="/blog">
+            {isId ? "Lihat semua artikel" : "View all articles"}
+          </Link>
         </p>
       )}
       <Cards posts={regularPosts} />
       {totalPages > 1 && (
         <nav className="journal-pages">
           {currentPage > 1 && (
-            <Link href={pageHref(currentPage - 1)}>← Sebelumnya</Link>
+            <Link href={pageHref(currentPage - 1)}>
+              {isId ? "← Sebelumnya" : "← Previous"}
+            </Link>
           )}
           <span>
             {currentPage} / {totalPages}
           </span>
           {currentPage < totalPages && (
-            <Link href={pageHref(currentPage + 1)}>Berikutnya →</Link>
+            <Link href={pageHref(currentPage + 1)}>
+              {isId ? "Berikutnya →" : "Next →"}
+            </Link>
           )}
         </nav>
       )}
       <footer>
-        <Link href="/guides/ai-agent-brief">Panduan menulis instruksi</Link>
-        <Link href="/search">Cari agen & artikel</Link>
+        <Link href="/guides/ai-agent-brief">
+          {isId ? "Panduan menulis instruksi" : "Brief writing guide"}
+        </Link>
+        <Link href="/search">
+          {isId ? "Cari agen & artikel" : "Search agents & articles"}
+        </Link>
         <a href="/rss.xml">RSS</a>
       </footer>
     </>

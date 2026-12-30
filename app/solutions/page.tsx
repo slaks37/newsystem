@@ -3,13 +3,15 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SOLUTIONS_MAP } from "@/lib/data/solutions";
+import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/solutions" },
-  title: "Solusi Industri Manufaktur",
-  description:
-    "Solusi proses bisnis khusus untuk sektor General Manufacturing, Food & Beverage, Garment, Furnitur, Batch, Discrete, dan Hybrid.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata("/solutions", {
+    title: "Solusi Industri Manufaktur",
+    description:
+      "Solusi proses bisnis khusus untuk sektor General Manufacturing, Food & Beverage, Garment, Furnitur, Batch, Discrete, dan Hybrid.",
+  });
+}
 
 export default function SolutionsIndexPage() {
   const solutionsList = Object.values(SOLUTIONS_MAP);

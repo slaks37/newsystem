@@ -3,6 +3,9 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import "./toolkit.css";
 import { SiteShell } from "@/components/marketing/SiteShell";
+import { getWebsiteConfig } from "@/lib/cms/site-config";
+import { getRequestLocaleContext } from "@/lib/i18n/server";
+import { pickText } from "@/lib/i18n/locale";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -12,54 +15,82 @@ const inter = Inter({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "NewSystem — Conversational AI Agents",
-    template: "%s | NewSystem",
-  },
-  description:
-    "Conversational AI agents that help you plan, review and improve everyday work.",
-  authors: [{ name: "NewSystem Team" }],
-  creator: "NewSystem",
-  publisher: "NewSystem",
-  alternates: { types: { "application/rss+xml": "/rss.xml" } },
-  icons: {
-    icon: "/brand/app-icon.png",
-    apple: "/brand/app-icon.png",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getWebsiteConfig();
+  const { locale } = await getRequestLocaleContext(config.language);
+  const homeSeo = config.seoPages["/"];
+  const siteName = config.branding.siteName || "NewSystem";
+  const defaultTitle =
+    (homeSeo && pickText(homeSeo.title, locale)) ||
+    `${siteName} — Conversational AI Agents`;
+  const defaultDescription =
+    (homeSeo && pickText(homeSeo.description, locale)) ||
+    pickText(config.footer.tagline, locale);
+  const favicon = config.branding.faviconUrl || "/brand/app-icon.png";
 
-export default function RootLayout({
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: defaultTitle,
+      template: `%s | ${siteName}`,
+    },
+    description: defaultDescription,
+    authors: [{ name: `${siteName} Team` }],
+    creator: siteName,
+    publisher: siteName,
+    alternates: { types: { "application/rss+xml": "/rss.xml" } },
+    icons: {
+      icon: favicon,
+      apple: favicon,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const config = await getWebsiteConfig();
+  const { locale, countryCode } = await getRequestLocaleContext(config.language);
+  const siteName = config.branding.siteName || "NewSystem";
+  const logoAbs = config.branding.logoUrl.startsWith("http")
+    ? config.branding.logoUrl
+    : `${siteUrl}${config.branding.logoUrl || "/brand/logo-horizontal-light.png"}`;
+
   const jsonLdOrg = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "NewSystem",
+    name: siteName,
     url: siteUrl,
-    logo: `${siteUrl}/brand/logo-horizontal-light.png`,
-    description:
-      "NewSystem creates conversational AI agents for business workflows.",
+    logo: logoAbs,
+    description: pickText(config.footer.tagline, locale),
     sameAs: ["https://github.com/slaks37/newsystem"],
   };
 
   const jsonLdWebSite = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "NewSystem",
+    name: siteName,
     url: siteUrl,
-    description: "An interactive library of AI agents for everyday work.",
+    inLanguage: [locale, locale === "id" ? "en" : "id"],
+    description: pickText(config.footer.tagline, locale),
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${siteUrl}/search?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
   };
 
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang={locale} className={inter.variable}>
       <head>
         <noscript>
           <style>
@@ -78,7 +109,13 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col font-sans antialiased text-slate-900 bg-white selection:bg-brand-blue selection:text-white">
-        <SiteShell>{children}</SiteShell>
+        <SiteShell
+          config={config}
+          locale={locale}
+          detectedCountry={countryCode}
+        >
+          {children}
+        </SiteShell>
       </body>
     </html>
   );

@@ -1,20 +1,36 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { pageCopy, jobIndex } from "@/lib/cms/store";
+import { jobIndex } from "@/lib/cms/store";
+import {
+  getWebsiteConfig,
+  getLocalizedPageCopy,
+} from "@/lib/cms/site-config";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { searchJobs, families } from "@/lib/data/jobs";
-import { meta } from "@/lib/data/toolkit-seo";
-export const metadata = meta(
-  "/jobs",
-  "AI Agents by Profession | 1,016 Occupations",
-  "Find an interactive AI assistant by occupation, job title or code. Explore HR, operations, education, technology, logistics and more across 23 job families.",
-);
+import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  return resolvePageMetadata("/jobs", {
+    title: "AI Agents by Profession | 1,016 Occupations",
+    description:
+      "Find an interactive AI assistant by occupation, job title or code. Explore HR, operations, education, technology, logistics and more across 23 job families.",
+  });
+}
+
 type Params = Promise<{ q?: string; family?: string }>;
+
 export default async function Jobs({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;
-  const [jobs, copy] = await Promise.all([
+  const [jobs, config] = await Promise.all([
     jobIndex(Boolean(params.q)),
-    pageCopy(),
+    getWebsiteConfig(),
   ]);
+  const locale = await getRequestLocale(config.language);
+  const copy = getLocalizedPageCopy(config, locale);
+  const isId = locale === "id";
+
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const family =
     typeof params.family === "string" && Object.hasOwn(families, params.family)
@@ -22,12 +38,14 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
       : "";
   const matches = searchJobs(q, family, jobs);
   const filtered = !!(q || family);
+
   return (
     <section className="ns ns-wrap ns-page">
       <h1>{copy.jobs}</h1>
       <p>
-        Find your role among {jobs.length.toLocaleString("en-US")} occupations
-        in 23 job families. {copy.jobIntro}
+        {isId
+          ? `Temukan peran Anda di antara ${jobs.length.toLocaleString("id-ID")} profesi dalam 23 rumpun pekerjaan. ${copy.jobIntro}`
+          : `Find your role among ${jobs.length.toLocaleString("en-US")} occupations in 23 job families. ${copy.jobIntro}`}
       </p>
       <form action="/jobs" className="ns-filter ns-jobform" key={q + family}>
         <label>
@@ -36,13 +54,19 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
             name="q"
             type="search"
             maxLength={100}
-            aria-label="Job title or code"
+            aria-label={isId ? "Nama profesi atau kode" : "Job title or code"}
             placeholder="HR, admin gudang, kasir…"
             defaultValue={q}
           />
         </label>
-        <select name="family" aria-label="Job family" defaultValue={family}>
-          <option value="">All job families</option>
+        <select
+          name="family"
+          aria-label={isId ? "Rumpun pekerjaan" : "Job family"}
+          defaultValue={family}
+        >
+          <option value="">
+            {isId ? "Semua rumpun pekerjaan" : "All job families"}
+          </option>
           {Object.entries(families).map(([id, [name]]) => (
             <option key={id} value={id}>
               {name}
@@ -50,14 +74,16 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
           ))}
         </select>
         <button className="ns-btn ns-submit" type="submit">
-          Search
+          {isId ? "Cari" : "Search"}
         </button>
       </form>
       <div className="ns-shortcuts">
         {filtered ? (
           <>
-            <strong>{matches.length} results</strong>
-            <Link href="/jobs">Clear search</Link>
+            <strong>
+              {matches.length} {isId ? "hasil" : "results"}
+            </strong>
+            <Link href="/jobs">{isId ? "Hapus pencarian" : "Clear search"}</Link>
           </>
         ) : (
           ["HR", "Operasional", "Admin gudang", "Guru", "Kasir", "Barista"].map(
@@ -69,13 +95,16 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
           )
         )}
         <Link className="ns-custom" href="/jobs/custom">
-          Create a custom role ↗
+          {isId ? "Buat peran kustom ↗" : "Create a custom role ↗"}
         </Link>
       </div>
       {!matches.length && (
         <p>
-          Try a shorter title or{" "}
-          <Link href="/ai-agents-toolkit">browse by task</Link>.
+          {isId ? "Coba kata kunci lebih singkat atau " : "Try a shorter title or "}
+          <Link href="/ai-agents-toolkit">
+            {isId ? "telusuri berdasarkan tugas" : "browse by task"}
+          </Link>
+          .
         </p>
       )}
       <div className="ns-families">
@@ -99,7 +128,7 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
         })}
       </div>
       <section className="ns-sources" id="sources">
-        <h2>About these profiles</h2>
+        <h2>{isId ? "Tentang profil profesi ini" : "About these profiles"}</h2>
         <p>
           Titles, alternative names and selected skill and activity ratings come
           from the{" "}

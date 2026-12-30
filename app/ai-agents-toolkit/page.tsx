@@ -1,32 +1,63 @@
 import Link from "next/link";
+import Image from "next/image";
 import { BriefcaseBusiness, Network, ArrowUpRight } from "lucide-react";
-import { readCatalog, pageCopy, jobCount } from "@/lib/cms/store";
-export const dynamic = "force-dynamic";
+import { readCatalog, jobCount } from "@/lib/cms/store";
+import {
+  getWebsiteConfig,
+  getLocalizedPageCopy,
+} from "@/lib/cms/site-config";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { Library } from "@/components/toolkit/Library";
-import { site, meta, toolkit } from "@/lib/data/toolkit-seo";
-export const metadata = meta(
-  toolkit,
-  "AI Agent Library | Interactive Agents for Work",
-  "Explore AI agent templates for HR, operations, finance, product development, marketing and sales. See examples, then copy or download instructions.",
-);
+import { site, resolvePageMetadata, toolkit } from "@/lib/data/toolkit-seo";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  return resolvePageMetadata(toolkit, {
+    title: "AI Agent Prompt Library | Ready-to-Copy Prompts for Work",
+    description:
+      "Explore 100 ready-to-copy AI prompt templates for HR, operations, finance, product, marketing and sales. Fill in your context and paste into ChatGPT, Claude, or Gemini.",
+  });
+}
+
 export default async function Toolkit() {
-  const [agents, copy, jobs] = await Promise.all([
+  const [agents, config, jobs] = await Promise.all([
     readCatalog(),
-    pageCopy(),
+    getWebsiteConfig(),
     jobCount(),
   ]);
+  const locale = await getRequestLocale(config.language);
+  const copy = getLocalizedPageCopy(config, locale);
+  const isId = locale === "id";
   const skills = agents.filter((a) => a.opc);
+  const divisionCount = new Set(skills.map((a) => a.opc?.division)).size;
+
   const list = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "AI Agent Library",
-    itemListElement: agents.map((a, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: a.name,
-      url: site + toolkit + "/" + a.slug,
-    })),
+    "@type": "CollectionPage",
+    name: copy.library,
+    description: copy.catalogIntro,
+    url: site + toolkit,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: agents.length,
+      itemListElement: agents.map((a, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: a.name,
+        description: a.summary,
+        url: site + toolkit + "/" + a.slug,
+      })),
+    },
   };
+
+  const aiApps = [
+    { name: "ChatGPT", note: isId ? "Chat & Projects" : "Chats & Projects", icon: "/team/openai.svg" },
+    { name: "Claude", note: isId ? "Chat, Projects & Skills" : "Chats, Projects & Skills", icon: "/team/claude-color.svg" },
+    { name: "Gemini", note: isId ? "Gems & Chat" : "Gems & Chats", icon: "/team/gemini-color.svg" },
+    { name: "Perplexity", note: isId ? "Spaces & Riset" : "Spaces & Research", icon: "/team/perplexity-color.svg" },
+  ];
+
   return (
     <section className="ns ns-wrap ns-page">
       <script
@@ -35,36 +66,105 @@ export default async function Toolkit() {
           __html: JSON.stringify(list).replaceAll("<", "\\u003c"),
         }}
       />
-      <h1>{copy.library}</h1>
-      <p>
-        Explore {agents.length} conversational agents. {copy.catalogIntro}
-      </p>
+      <div className="ns-plib-hero">
+        <span className="ns-plib-eyebrow">
+          {isId
+            ? `${agents.length} Template Prompt Siap Pakai · 1 Copy, 1 Paste`
+            : `${agents.length} Ready-to-Use Prompt Templates · One Copy, One Paste`}
+        </span>
+        <h1>{copy.library}</h1>
+        <p>
+          {isId
+            ? `Pilih prompt sesuai pekerjaan Anda, isi sedikit konteks bisnis atau tugas Anda, lalu langsung salin ke ChatGPT, Claude, Gemini, atau Perplexity.`
+            : `Pick a prompt for the work in front of you, fill in your own context, and copy-paste it straight into ChatGPT, Claude, Gemini, or Perplexity.`}
+        </p>
+
+        <div className="ns-ai-strip" aria-label="Compatible AI apps">
+          {aiApps.map((app) => (
+            <div key={app.name} className="ns-ai-chip">
+              <Image
+                src={app.icon}
+                alt={app.name}
+                width={22}
+                height={22}
+                unoptimized
+              />
+              <div>
+                <strong>{app.name}</strong>
+                <span>{app.note}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="ns-doors">
-        <Link prefetch={false} href="/jobs">
-          <BriefcaseBusiness />
-          <span>
-            Find your profession
-            <small>Search {jobs.toLocaleString("en-US")} occupations</small>
-          </span>
-          <ArrowUpRight />
-        </Link>
         <Link prefetch={false} href="/opc">
           <Network />
           <span>
-            Run a one-person company
+            {isId
+              ? "Prompt OPC (One-Person Company)"
+              : "One-Person Company (OPC) Prompts"}
             <small>
-              {skills.length} skills across{" "}
-              {new Set(skills.map((a) => a.opc?.division)).size} divisions
+              {isId
+                ? `${skills.length} prompt terstruktur di ${divisionCount} divisi`
+                : `${skills.length} structured prompts across ${divisionCount} divisions`}
+            </small>
+          </span>
+          <ArrowUpRight />
+        </Link>
+        <Link prefetch={false} href="/jobs">
+          <BriefcaseBusiness />
+          <span>
+            {isId ? "Prompt berdasarkan profesi" : "Prompts by profession"}
+            <small>
+              {isId
+                ? `Cari ${jobs.toLocaleString("id-ID")} profesi`
+                : `Search ${jobs.toLocaleString("en-US")} occupations`}
             </small>
           </span>
           <ArrowUpRight />
         </Link>
       </div>
-      <Link href="/search" className="ns-link ns-discover">
-        Ask a question across agents, jobs and articles{" "}
-        <ArrowUpRight size={16} />
-      </Link>
-      <Library mode="agents" items={agents} />
+
+      <Library mode="agents" items={agents} locale={locale} />
+
+      <section className="ns-howto-strip">
+        <h2>
+          {isId
+            ? "Cara memakai prompt di aplikasi AI Anda"
+            : "How to use any prompt in your AI app"}
+        </h2>
+        <div className="ns-howto-grid">
+          <div className="ns-howto-card">
+            <span>01</span>
+            <h3>{isId ? "Pilih kategori & prompt" : "Pick a category & prompt"}</h3>
+            <p>
+              {isId
+                ? "Temukan tugas yang paling sesuai dari 15 kategori kerja—mulai dari Operasional, HR, Marketing, Sales, hingga Keuangan."
+                : "Find the exact task across 15 business categories—from Operations and HR to Marketing, Sales, and Finance."}
+            </p>
+          </div>
+          <div className="ns-howto-card">
+            <span>02</span>
+            <h3>{isId ? "Isi konteks Anda" : "Fill in your context"}</h3>
+            <p>
+              {isId
+                ? "Masukkan brief singkat, pilih fokus utama dan gaya output. Prompt otomatis menyesuaikan secara real-time."
+                : "Add a short brief, pick your priority focus and output style. The Markdown prompt updates live as you type."}
+            </p>
+          </div>
+          <div className="ns-howto-card">
+            <span>03</span>
+            <h3>{isId ? "Copy & Paste ke AI" : "Copy & paste into AI"}</h3>
+            <p>
+              {isId
+                ? "Klik Copy Prompt atau unduh file .md, lalu tempel langsung ke ChatGPT, Claude, Gemini, atau Perplexity."
+                : "Click Copy Prompt or download the .md file, then paste it directly into ChatGPT, Claude, Gemini, or Perplexity."}
+            </p>
+          </div>
+        </div>
+      </section>
     </section>
   );
 }

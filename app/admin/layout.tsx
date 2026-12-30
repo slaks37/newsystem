@@ -1,7 +1,9 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { getWebsiteConfig } from "@/lib/cms/site-config";
+import "./admin.css";
 
 export const metadata = {
   title: {
@@ -19,12 +21,13 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getCurrentUser();
+  const [user, websiteConfig] = await Promise.all([
+    getCurrentUser(),
+    getWebsiteConfig(),
+  ]);
 
-  // If no user session and not on login page, middleware or layout redirects
-  // Note: in Next.js App Router, layout wraps login as well, so if user is null we can check if it's login or render minimal
   if (!user) {
-    return <div className="min-h-screen bg-slate-900">{children}</div>;
+    return <div className="ns-cms-root min-h-screen">{children}</div>;
   }
 
   // Customers are strictly isolated to /workspace and cannot access internal admin portal
@@ -33,10 +36,18 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-slate-100 text-slate-900">
-      <AdminSidebar user={user} />
-      <main className="flex-1 min-w-0 overflow-y-auto md:max-h-screen p-4 sm:p-10">
-        <div className="max-w-6xl mx-auto space-y-8">{children}</div>
+    <div className="ns-cms-root flex flex-col lg:flex-row min-h-screen">
+      <Suspense fallback={<aside className="hidden lg:block w-72 bg-white border-r border-[#e6ebf5]" />}>
+        <AdminSidebar
+          user={user}
+          branding={websiteConfig.branding}
+          autoDetectByIp={websiteConfig.language.autoDetectByIp}
+        />
+      </Suspense>
+      <main className="flex-1 min-w-0 overflow-y-auto lg:max-h-screen">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-8">
+          {children}
+        </div>
       </main>
     </div>
   );

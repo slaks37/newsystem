@@ -1,11 +1,13 @@
 import React from "react";
 import { Metadata } from "next";
+import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/privacy" },
-  title: "Kebijakan Privasi",
-  description: "Kebijakan Privasi dan Perlindungan Data Industri NewSystem.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata("/privacy", {
+    title: "Kebijakan Privasi",
+    description: "Kebijakan Privasi dan Perlindungan Data Industri NewSystem.",
+  });
+}
 
 export default function PrivacyPage() {
   return (

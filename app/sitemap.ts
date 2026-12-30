@@ -1,5 +1,6 @@
-import {readCatalog} from "@/lib/cms/store";
 import { MetadataRoute } from "next";
+import { readCatalog } from "@/lib/cms/store";
+import { getWebsiteConfig } from "@/lib/cms/site-config";
 import { MODULES_MAP } from "@/lib/data/modules";
 import { SOLUTIONS_MAP } from "@/lib/data/solutions";
 import {
@@ -12,61 +13,79 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const agents=await readCatalog();
- const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space";
+  const [agents, config] = await Promise.all([
+    readCatalog(),
+    getWebsiteConfig(),
+  ]);
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space"
+  ).replace(/\/$/, "");
+  const now = new Date();
 
-  // 1. Static marketing routes
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${siteUrl}`, changeFrequency: "daily", priority: 1.0 },
-    ...[
-      "/ai-agents-toolkit",
-      "/jobs",
-      "/search",
-      "/jobs/custom",
-      "/opc",
-      "/platforms",
-      "/guides/google-ai-studio",
-      "/guides/ai-agent-brief",
-      ...agents.map((a) => "/ai-agents-toolkit/" + a.slug),
-    ].map((path) => ({ url: siteUrl + path })),
-    { url: `${siteUrl}/platform`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/copilot`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/modules`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${siteUrl}/solutions`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${siteUrl}/services`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/blog`, changeFrequency: "daily", priority: 0.9 },
-    {
-      url: `${siteUrl}/design-partner`,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${siteUrl}/contact`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
+  const isNoIndex = (path: string) => Boolean(config.seoPages[path]?.noIndex);
+
+  const corePages: Array<{
+    path: string;
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+    priority: number;
+  }> = [
+    { path: "", changeFrequency: "daily", priority: 1.0 },
+    { path: "/ai-agents-toolkit", changeFrequency: "daily", priority: 0.95 },
+    { path: "/opc", changeFrequency: "weekly", priority: 0.95 },
+    { path: "/jobs", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/jobs/custom", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/search", changeFrequency: "weekly", priority: 0.85 },
+    { path: "/blog", changeFrequency: "daily", priority: 0.9 },
+    { path: "/platforms", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/guides/google-ai-studio", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/guides/ai-agent-brief", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/platform", changeFrequency: "weekly", priority: 0.85 },
+    { path: "/copilot", changeFrequency: "weekly", priority: 0.8 },
+    { path: "/modules", changeFrequency: "weekly", priority: 0.8 },
+    { path: "/solutions", changeFrequency: "weekly", priority: 0.8 },
+    { path: "/services", changeFrequency: "monthly", priority: 0.75 },
+    { path: "/design-partner", changeFrequency: "monthly", priority: 0.75 },
+    { path: "/about", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+    { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  // 2. Dynamic modules
+  const staticRoutes: MetadataRoute.Sitemap = corePages
+    .filter((p) => !isNoIndex(p.path || "/"))
+    .map((p) => ({
+      url: `${siteUrl}${p.path}`,
+      lastModified: now,
+      changeFrequency: p.changeFrequency,
+      priority: p.priority,
+    }));
+
+  // High-priority individual AI Agent / Prompt templates
+  const agentRoutes: MetadataRoute.Sitemap = agents.map((a) => ({
+    url: `${siteUrl}/ai-agents-toolkit/${a.slug}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: a.opc ? 0.88 : 0.85,
+  }));
+
   const moduleRoutes: MetadataRoute.Sitemap = Object.keys(MODULES_MAP).map(
     (slug) => ({
       url: `${siteUrl}/modules/${slug}`,
-
+      lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.75,
     }),
   );
 
-  // 3. Dynamic solutions
   const solutionRoutes: MetadataRoute.Sitemap = Object.keys(SOLUTIONS_MAP).map(
     (slug) => ({
       url: `${siteUrl}/solutions/${slug}`,
-
+      lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.75,
     }),
   );
 
-  // 4. Dynamic blog articles, categories, authors, and tags
   try {
     const [{ posts: allPosts }, allCategories, allAuthors, allTags] =
       await Promise.all([
@@ -82,32 +101,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(post.updatedAt)
         : new Date(post.publishedAt),
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.82,
     }));
 
     const categoryRoutes: MetadataRoute.Sitemap = allCategories.map((cat) => ({
       url: `${siteUrl}/blog/category/${cat.slug}`,
-
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.7,
     }));
 
     const authorRoutes: MetadataRoute.Sitemap = allAuthors.map((author) => ({
       url: `${siteUrl}/blog/author/${author.slug}`,
-
+      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.5,
     }));
 
     const tagRoutes: MetadataRoute.Sitemap = allTags.map((tag) => ({
       url: `${siteUrl}/blog/tag/${tag.slug}`,
-
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.6,
     }));
 
     return [
       ...staticRoutes,
+      ...agentRoutes,
       ...moduleRoutes,
       ...solutionRoutes,
       ...articleRoutes,
@@ -117,6 +137,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
   } catch (err) {
     console.error("Error generating dynamic routes for sitemap:", err);
-    return [...staticRoutes, ...moduleRoutes, ...solutionRoutes];
+    return [...staticRoutes, ...agentRoutes, ...moduleRoutes, ...solutionRoutes];
   }
 }

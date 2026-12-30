@@ -2,13 +2,15 @@ import React from "react";
 import { Metadata } from "next";
 import { Mail, Phone, MapPin, Clock, MessageCircle, ArrowUpRight } from "lucide-react";
 import { LeadForm } from "@/components/marketing/LeadForm";
+import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/contact" },
-  title: "Hubungi Tim NewSystem | AI Agents Toolkit",
-  description:
-    "Diskusikan penggunaan AI, usulkan template agen baru, atau kirim masukan tentang NewSystem.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata("/contact", {
+    title: "Hubungi Tim NewSystem | AI Agents Toolkit",
+    description:
+      "Diskusikan penggunaan AI, usulkan template agen baru, atau kirim masukan tentang NewSystem.",
+  });
+}
 
 export default function ContactPage() {
   return (

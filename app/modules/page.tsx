@@ -4,13 +4,15 @@ import { Metadata } from "next";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { MODULES_MAP } from "@/lib/data/modules";
 import { MaturityBadge } from "@/components/ui/MaturityBadge";
+import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/modules" },
-  title: "Modul Lengkap Sistem Operasi Pabrik",
-  description:
-    "Jelajahi seluruh modul inti NewSystem: ERP, MES, Akuntansi, CRM, HRIS, Quality, Maintenance, Otomasi, Smart Workspace, dan Business Intelligence.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata("/modules", {
+    title: "Modul Lengkap Sistem Operasi Pabrik",
+    description:
+      "Jelajahi seluruh modul inti NewSystem: ERP, MES, Akuntansi, CRM, HRIS, Quality, Maintenance, Otomasi, Smart Workspace, dan Business Intelligence.",
+  });
+}
 
 export default function ModulesIndexPage() {
   const modulesList = Object.values(MODULES_MAP);

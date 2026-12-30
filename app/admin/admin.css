@@ -1,0 +1,157 @@
+/* NewSystem CMS Studio — Unified design language matching app/toolkit.css */
+.ns-cms-root {
+  --cms-ink: #0a1531;
+  --cms-blue: #1557f9;
+  --cms-blue-hover: #0645db;
+  --cms-blue-soft: #eef4ff;
+  --cms-slate: #505e76;
+  --cms-line: #e2e8f2;
+  --cms-surface: #ffffff;
+  --cms-canvas: #f6f9ff;
+  color: var(--cms-ink);
+  background: var(--cms-canvas);
+  letter-spacing: -0.015em;
+}
+
+.ns-cms-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid #dce7fb;
+  background:
+    radial-gradient(
+      ellipse 60% 110% at 88% 35%,
+      #cfe2ff 0%,
+      #eaf2ff 48%,
+      transparent 85%
+    ),
+    linear-gradient(108deg, #ffffff 10%, #f3f8ff 100%);
+}
+
+.ns-cms-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(#72a5f14f 0.9px, transparent 1px) 0 0 / 20px 20px;
+  mask-image: linear-gradient(90deg, transparent 22%, black 80%, #0004);
+}
+
+.ns-cms-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ns-cms-card {
+  background: var(--cms-surface);
+  border: 1px solid var(--cms-line);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px -6px rgba(10, 21, 49, 0.05);
+}
+
+.ns-cms-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--cms-blue);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  box-shadow:
+    0 5px 13px #124bff21,
+    inset 0 1px 2px #ffffff45;
+  transition:
+    background 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+
+.ns-cms-btn-primary:hover:not(:disabled) {
+  background: var(--cms-blue-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px #124bff2e;
+}
+
+.ns-cms-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ns-cms-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff;
+  color: var(--cms-ink);
+  font-weight: 600;
+  border: 1px solid #d6ddea;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  box-shadow: 0 2px 4px rgba(16, 40, 88, 0.04);
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+
+.ns-cms-btn-secondary:hover:not(:disabled) {
+  border-color: #b7c8e6;
+  color: var(--cms-blue);
+  background: #f9fbff;
+}
+
+.ns-cms-input {
+  width: 100%;
+  border: 1px solid #cfd9ea;
+  border-radius: 11px;
+  background: #ffffff;
+  color: var(--cms-ink);
+  padding: 10px 13px;
+  font-size: 14px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.ns-cms-input:focus {
+  outline: none;
+  border-color: var(--cms-blue);
+  box-shadow: 0 0 0 3px rgba(21, 87, 249, 0.14);
+}
+
+.ns-cms-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2e4a;
+  margin-bottom: 6px;
+}
+
+.ns-cms-login-bg {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 65% 85% at 78% 30%,
+      #c9dfff 0%,
+      #ebf3ff 46%,
+      transparent 85%
+    ),
+    linear-gradient(125deg, #ffffff 10%, #f3f8ff 100%);
+}
+
+.ns-cms-login-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(#72a5f152 0.9px, transparent 1px) 0 0 / 22px 22px;
+  mask-image: linear-gradient(110deg, transparent 15%, black 75%, #0004);
+}

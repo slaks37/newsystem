@@ -2,15 +2,17 @@ import { status } from "@/lib/cms/provider";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Editor } from "@/components/toolkit/Library";
-import { meta } from "@/lib/data/toolkit-seo";
+import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 import { readEntry } from "@/lib/cms/store";
 import { notFound } from "next/navigation";
 export const dynamic = "force-dynamic";
-export const metadata = meta(
-  "/jobs/custom",
-  "Build an AI Agent for Your Role",
-  "Create an interview for a local, new or hybrid job. Define responsibilities, deliverables, skills and review steps before continuing in your AI app.",
-);
+export async function generateMetadata() {
+  return resolvePageMetadata("/jobs/custom", {
+    title: "Build an AI Agent for Your Role",
+    description:
+      "Create an interview for a local, new or hybrid job. Define responsibilities, deliverables, skills and review steps before continuing in your AI app.",
+  });
+}
 export default async function Custom() {
   const custom = (await readEntry("custom-role", "custom")) ?? notFound();
   return (

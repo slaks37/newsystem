@@ -16,6 +16,16 @@ function read() {
       : "",
   );
 }
+export function readSavedOpcContext(): string {
+  try {
+    return read()
+      .map((v, i) => (v.trim() ? `${fields[i]}: ${v.trim()}` : ""))
+      .filter(Boolean)
+      .join("\n");
+  } catch {
+    return "";
+  }
+}
 export function Memory() {
   const [values, set] = useState<string[]>(fields.map(() => ""));
   const [note, message] = useState("");

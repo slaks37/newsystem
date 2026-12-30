@@ -201,6 +201,24 @@ export async function initializeDatabase(): Promise<void> {
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );`,
 
+    `CREATE TABLE IF NOT EXISTS ns_analytics_events (
+      id VARCHAR(64) PRIMARY KEY,
+      ip_address VARCHAR(64) NOT NULL,
+      ip_hash VARCHAR(64) NOT NULL,
+      country_code VARCHAR(8),
+      locale VARCHAR(8),
+      event_type VARCHAR(32) NOT NULL,
+      path VARCHAR(300) NOT NULL,
+      target_slug VARCHAR(200),
+      device_type VARCHAR(20) NOT NULL DEFAULT 'desktop',
+      referrer VARCHAR(300),
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );`,
+
+    `CREATE INDEX IF NOT EXISTS ns_analytics_created_idx ON ns_analytics_events (created_at DESC);`,
+    `CREATE INDEX IF NOT EXISTS ns_analytics_ip_idx ON ns_analytics_events (ip_hash, created_at DESC);`,
+    `CREATE INDEX IF NOT EXISTS ns_analytics_event_idx ON ns_analytics_events (event_type, created_at DESC);`,
+
     // ---- NewSystem 2.0 Tenant-Aware Entities ----
     `ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS organization_id VARCHAR(64);`,
 

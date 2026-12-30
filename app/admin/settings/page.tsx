@@ -7,6 +7,9 @@ import { siteSettings } from "@/lib/db/schema";
 import { CAPABILITY_STATUSES } from "@/lib/capabilities/status";
 import { SettingsManager } from "@/components/admin/SettingsManager";
 
+import Link from "next/link";
+import { Palette, ArrowUpRight } from "lucide-react";
+
 export default async function AdminSettingsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
@@ -32,13 +35,20 @@ export default async function AdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-          Pengaturan Sistem & Matriks Kedewasaan
-        </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Konfigurasi identitas situs, informasi kontak korporat, dan kontrol label transparansi kedewasaan produk.
-        </p>
+      <div className="ns-cms-hero p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[#0a1531] tracking-tight">
+            Pengaturan Sistem &amp; Matriks Kedewasaan
+          </h1>
+          <p className="text-xs sm:text-sm text-[#505e76] mt-1">
+            Konfigurasi kontak korporat, integrasi MCP, dan kontrol label transparansi kedewasaan produk.
+          </p>
+        </div>
+        <Link href="/admin/website" className="ns-cms-btn-primary !text-xs shrink-0">
+          <Palette className="w-4 h-4" />
+          <span>Atur Logo, Robot, Bahasa, Menu, Footer &amp; SEO</span>
+          <ArrowUpRight className="w-4 h-4" />
+        </Link>
       </div>
 
       <SettingsManager

@@ -6,25 +6,86 @@ import {
   Plus,
   Check,
 } from "lucide-react";
-import { readFeatured, readEntry, pageCopy } from "@/lib/cms/store";
-export const dynamic = "force-dynamic";
-import { meta, toolkit } from "@/lib/data/toolkit-seo";
+import { readFeatured, readEntry } from "@/lib/cms/store";
+import {
+  getWebsiteConfig,
+  getLocalizedPageCopy,
+} from "@/lib/cms/site-config";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { resolvePageMetadata, toolkit } from "@/lib/data/toolkit-seo";
 import { Stage } from "@/components/toolkit/Stage";
 import { Library } from "@/components/toolkit/Library";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata() {
-  const copy = await pageCopy();
-  return meta("/", copy.homeTitle, copy.homeDescription);
+  const config = await getWebsiteConfig();
+  const locale = await getRequestLocale(config.language);
+  const copy = getLocalizedPageCopy(config, locale);
+  return resolvePageMetadata("/", {
+    title: copy.homeTitle,
+    description: copy.homeDescription,
+    locale,
+  });
 }
 
 export default async function Home() {
-  const [featured, meeting, copy] = await Promise.all([
+  const [featured, meeting, config] = await Promise.all([
     readFeatured(),
     readEntry("meeting-assistant", "agent"),
-    pageCopy(),
+    getWebsiteConfig(),
   ]);
+  const locale = await getRequestLocale(config.language);
+  const copy = getLocalizedPageCopy(config, locale);
+  const isId = locale === "id";
+
+  const faqItems = [0, 1, 2, 3].map((i) => ({
+    q: copy[("question" + i) as keyof typeof copy],
+    a: copy[("answer" + i) as keyof typeof copy],
+  }));
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
+
+  const appJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: config.branding.siteName || "NewSystem",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    inLanguage: ["id", "en"],
+    description: copy.homeDescription,
+  };
+
   return (
     <div className="ns">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqJsonLd).replaceAll("<", "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(appJsonLd).replaceAll("<", "\\u003c"),
+        }}
+      />
       <section className="ns-hero">
         <div className="ns-wrap">
           <div className="ns-copy">
@@ -54,7 +115,7 @@ export default async function Home() {
               </span>
             </div>
           </div>
-          <Stage />
+          <Stage visual={config.heroVisual} />
         </div>
       </section>
       <section className="ns-wrap ns-featured" id="featured">
@@ -64,7 +125,7 @@ export default async function Home() {
             {copy.all} <ArrowRight size={17} />
           </Link>
         </div>
-        <Library mode="featured" items={featured} />
+        <Library mode="featured" items={featured} locale={locale} />
       </section>
       <section className="ns-how" id="how-it-works">
         <div className="ns-wrap">
@@ -87,12 +148,14 @@ export default async function Home() {
           </div>
           {meeting && (
             <article>
-              <span className="ns-role">{meeting.name} · Example</span>
-              <h3>Your notes</h3>
+              <span className="ns-role">
+                {meeting.name} · {isId ? "Contoh" : "Example"}
+              </span>
+              <h3>{isId ? "Catatan Anda" : "Your notes"}</h3>
               <p>{meeting.example}</p>
               <h3>{meeting.name}</h3>
               <p>{copy.demoQ}</p>
-              <h3>You</h3>
+              <h3>{isId ? "Anda" : "You"}</h3>
               <p>{copy.demoA}</p>
               <h3>{meeting.name}</h3>
               <p>{copy.demoFollow}</p>

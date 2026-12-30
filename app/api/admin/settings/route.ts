@@ -5,6 +5,7 @@ import { getDatabase } from "@/lib/db";
 import { siteSettings, auditLogs } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { CAPABILITY_STATUSES } from "@/lib/capabilities/status";
+import { verifySameOrigin } from "@/lib/security/http";
 
 export async function GET() {
   try {
@@ -33,6 +34,11 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const csrf = verifySameOrigin(req);
+    if (!csrf.ok) {
+      return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
+    }
+
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

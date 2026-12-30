@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -8,23 +9,31 @@ import {
   Check,
   Copy,
   Download,
-  Pencil,
-  Send,
+  FileCode2,
   RotateCcw,
   Search,
+  Sparkles,
   X,
 } from "lucide-react";
 import Image from "next/image";
 import type { Agent } from "@/lib/data/agents";
 import { roles } from "@/lib/data/roles";
-import { markdown } from "@/lib/data/markdown";
-
-import { instructions, nextTurn, type Reply } from "@/lib/data/interview";
+import {
+  CATEGORY_META,
+  buildReadyPrompt,
+  getCategoryDesc,
+  getCategoryLabel,
+  type OutputFormatStyle,
+} from "@/lib/data/prompt-library";
 import { ContextChoice } from "./Memory";
-const key = "ns:agents";
-function read() {
+import { trackAppEvent } from "@/lib/analytics/client-track";
+import type { Locale } from "@/lib/i18n/locale";
+
+const SAVED_KEY = "ns:agents";
+
+function readSaved(): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) || "[]");
+    const value: unknown = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
     return Array.isArray(value)
       ? value.filter((v): v is string => typeof v === "string")
       : [];
@@ -32,42 +41,46 @@ function read() {
     return [];
   }
 }
+
 function useSaved() {
   const [list, set] = useState<string[]>([]);
   useEffect(() => {
-    const sync = () => set(read());
+    const sync = () => set(readSaved());
     sync();
     window.addEventListener("storage", sync);
-    window.addEventListener(key, sync);
+    window.addEventListener(SAVED_KEY, sync);
     return () => {
       window.removeEventListener("storage", sync);
-      window.removeEventListener(key, sync);
+      window.removeEventListener(SAVED_KEY, sync);
     };
   }, []);
   return list;
 }
+
 export function Save({ slug, name }: { slug: string; name: string }) {
   const saved = useSaved().includes(slug);
   return (
     <button
+      type="button"
       className="ns-save"
       aria-label={(saved ? "Remove from saved: " : "Save ") + name}
       aria-pressed={saved}
       onClick={() => {
         try {
-          const next = read().filter((s) => s !== slug);
+          const next = readSaved().filter((s) => s !== slug);
           if (!saved) next.push(slug);
-          localStorage.setItem(key, JSON.stringify(next));
-          window.dispatchEvent(new Event(key));
+          localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+          window.dispatchEvent(new Event(SAVED_KEY));
         } catch {
           alert("Allow storage in this browser to save agents.");
         }
       }}
     >
-      <Bookmark size={19} fill={saved ? "currentColor" : "none"} />
+      <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
     </button>
   );
 }
+
 export function Portrait({ agent }: { agent: Agent }) {
   const i = roles.indexOf(agent.category) + 1;
   return (
@@ -82,57 +95,133 @@ export function Portrait({ agent }: { agent: Agent }) {
     </div>
   );
 }
-function Card({ agent: a }: { agent: Agent }) {
-  return (
-    <article className="ns-card">
-      <Link prefetch={false} href={"/ai-agents-toolkit/" + a.slug}>
-        <Portrait agent={a} />
-        <div>
-          <span className="ns-role">
-            {a.category}
-            {a.opc && " · OPC" + (a.opc.track ? " " + a.opc.track : "")}
-          </span>
-          <h3>
-            {a.name}
-            <ArrowUpRight size={20} />
-          </h3>
-          <p>{a.summary}</p>
-        </div>
-      </Link>
-      <Save {...a} />
-    </article>
-  );
-}
+
 export function CopyButton({
   text,
-  label = "Copy agent",
+  label = "Copy prompt",
+  copiedLabel = "Copied!",
+  slug,
+  locale,
+  compact = false,
 }: {
   text: string;
   label?: string;
+  copiedLabel?: string;
+  slug?: string;
+  locale?: Locale;
+  compact?: boolean;
 }) {
   const [status, set] = useState("");
   const timer = useRef<number>(0);
   useEffect(() => () => clearTimeout(timer.current), []);
+
   return (
     <button
-      className="ns-btn"
+      type="button"
+      className={compact ? "ns-pcard-copy" : "ns-btn"}
       aria-live="polite"
-      onClick={async () => {
+      onClick={async (e) => {
+        e.stopPropagation();
         try {
           await navigator.clipboard.writeText(text);
-          set("Copied!");
+          set(copiedLabel);
+          trackAppEvent({
+            eventType: "prompt_copy",
+            targetSlug: slug,
+            locale,
+          });
         } catch {
-          set("Select and copy the text manually");
+          set("Select & copy manually");
         }
         clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => set(""), 2400);
+        timer.current = window.setTimeout(() => set(""), 2200);
       }}
     >
-      {status === "Copied!" ? <Check size={17} /> : <Copy size={17} />}
-      {status || label}
+      {status === copiedLabel ? (
+        <Check size={compact ? 14 : 17} />
+      ) : (
+        <Copy size={compact ? 14 : 17} />
+      )}
+      <span>{status || label}</span>
     </button>
   );
 }
+
+function PromptCard({
+  agent: a,
+  locale = "en",
+}: {
+  agent: Agent;
+  locale?: Locale;
+}) {
+  const isId = locale === "id";
+  const accent = CATEGORY_META[a.category]?.accent || "#1557f9";
+  const quickPrompt = buildReadyPrompt(a, {
+    language: isId ? "Bahasa Indonesia" : "Match my language",
+  });
+
+  return (
+    <article className="ns-card ns-pcard">
+      <div className="ns-pcard-top">
+        <div className="ns-pcard-badges">
+          <span
+            className="ns-pcard-cat"
+            style={{
+              color: accent,
+              backgroundColor: `${accent}14`,
+              borderColor: `${accent}30`,
+            }}
+          >
+            {getCategoryLabel(a.category, locale)}
+          </span>
+          {a.opc && (
+            <span className="ns-pcard-opc">
+              OPC{a.opc.track ? ` ${a.opc.track}` : ""}
+            </span>
+          )}
+        </div>
+        <Save slug={a.slug} name={a.name} />
+      </div>
+
+      <Link
+        prefetch={false}
+        href={"/ai-agents-toolkit/" + a.slug}
+        className="ns-pcard-body"
+      >
+        <h3>
+          <span>{a.name}</span>
+          <ArrowUpRight size={18} />
+        </h3>
+        <p>{a.summary}</p>
+        <div className="ns-pcard-tags">
+          {a.paths.map((p) => (
+            <span key={p.focus}>{p.focus}</span>
+          ))}
+        </div>
+      </Link>
+
+      <div className="ns-pcard-foot">
+        <Link
+          prefetch={false}
+          href={"/ai-agents-toolkit/" + a.slug}
+          className="ns-pcard-open"
+        >
+          <Sparkles size={14} />
+          <span>{isId ? "Isi Konteks & Pakai" : "Customize & Copy"}</span>
+        </Link>
+        <CopyButton
+          compact
+          text={quickPrompt}
+          slug={a.slug}
+          locale={locale}
+          label={isId ? "Copy Cepat" : "Quick Copy"}
+          copiedLabel={isId ? "Tersalin!" : "Copied!"}
+        />
+      </div>
+    </article>
+  );
+}
+
 const keywords: Record<string, string> = {
   "recruitment-planner": "rekrutmen perekrutan lowongan kerja",
   "structured-interview-designer": "wawancara kandidat",
@@ -147,15 +236,20 @@ const keywords: Record<string, string> = {
   "goods-receiving": "penerimaan barang gudang",
   "operations-sop-writer": "prosedur standar",
 };
+
 export function Library({
   items = [],
   mode,
+  locale = "en",
 }: {
   items?: Agent[];
   mode: "agents" | "featured" | "saved";
+  locale?: Locale;
 }) {
-  const [term, setTerm] = useState(""),
-    [category, choose] = useState("All");
+  const isId = locale === "id";
+  const [term, setTerm] = useState("");
+  const [category, choose] = useState("All");
+
   useEffect(() => {
     if (mode !== "agents") return;
     function readFilter() {
@@ -168,6 +262,7 @@ export function Library({
     window.addEventListener("popstate", readFilter);
     return () => window.removeEventListener("popstate", readFilter);
   }, [mode]);
+
   function selectCategory(r: string) {
     choose(r);
     const url = new URL(window.location.href);
@@ -175,128 +270,253 @@ export function Library({
     else url.searchParams.set("category", r);
     window.history.replaceState(null, "", url);
   }
+
   const saved = useSaved();
-  const matches = (cat: string, value: string) =>
-    (category === "All" || category === cat) &&
-    value.toLowerCase().includes(term.trim().toLowerCase());
-  const filtered = items.filter(
-    (a) =>
-      matches(
-        a.category,
-        [
-          a.name,
-          a.summary,
-          a.category,
-          a.opc ? "OPC " + a.opc.division : "",
-          a.category === "Operations"
-            ? "operasional"
-            : a.category === "HR"
-              ? "human resources hrd personalia sdm"
-              : "",
-          keywords[a.slug],
-          ...a.paths.map((p) => p.focus),
-        ].join(" "),
-      ) &&
-      (mode !== "saved" || saved.includes(a.slug)),
-  );
-  const count = filtered.length;
+  const normalizedTerm = term.trim().toLowerCase();
+
+  const filtered = items.filter((a) => {
+    const inCategory = category === "All" || category === a.category;
+    const searchable = [
+      a.name,
+      a.summary,
+      a.category,
+      getCategoryLabel(a.category, "id"),
+      getCategoryLabel(a.category, "en"),
+      a.opc ? "OPC " + a.opc.division : "",
+      a.category === "Operations"
+        ? "operasional"
+        : a.category === "HR"
+          ? "human resources hrd personalia sdm"
+          : "",
+      keywords[a.slug] || "",
+      ...a.paths.map((p) => p.focus),
+    ]
+      .join(" ")
+      .toLowerCase();
+    const matchesSearch = !normalizedTerm || searchable.includes(normalizedTerm);
+    const matchesMode = mode !== "saved" || saved.includes(a.slug);
+    return inCategory && matchesSearch && matchesMode;
+  });
+
+  const categoryCounts = new Map<string, number>();
+  for (const item of items) {
+    categoryCounts.set(
+      item.category,
+      (categoryCounts.get(item.category) || 0) + 1,
+    );
+  }
+
+  const groupedByCategory =
+    mode === "agents" && category === "All" && !normalizedTerm
+      ? roles
+          .map((role) => ({
+            role,
+            agents: filtered.filter((a) => a.category === role),
+          }))
+          .filter((g) => g.agents.length > 0)
+      : null;
+
   return (
     <>
       {mode === "agents" && (
-        <div className="ns-filter">
+        <div className="ns-filter ns-plib-filter">
           <label>
-            <Search size={20} />
+            <Search size={19} />
             <input
               type="search"
-              placeholder={"Search agents by task or goal"}
-              aria-label="Search"
+              placeholder={
+                isId
+                  ? "Cari prompt berdasarkan tugas, divisi, atau tujuan (mis. HR, SOP, marketing, sales)…"
+                  : "Search prompts by task, role, or goal (e.g. HR, SOP, marketing, sales)…"
+              }
+              aria-label={isId ? "Cari prompt" : "Search prompts"}
               value={term}
               onChange={(e) => setTerm(e.target.value)}
             />
           </label>
-          <div>
-            {["All", ...roles].map((r) => (
-              <button
-                key={r}
-                aria-pressed={category === r}
-                onClick={() => selectCategory(r)}
-              >
-                {r}
-              </button>
-            ))}
+          <div className="ns-plib-cats">
+            <button
+              type="button"
+              aria-pressed={category === "All"}
+              onClick={() => selectCategory("All")}
+            >
+              {isId ? "Semua" : "All"} ({items.length})
+            </button>
+            {roles.map((r) => {
+              const cnt = categoryCounts.get(r) || 0;
+              if (!cnt) return null;
+              return (
+                <button
+                  type="button"
+                  key={r}
+                  aria-pressed={category === r}
+                  onClick={() => selectCategory(r)}
+                >
+                  {getCategoryLabel(r, locale)} ({cnt})
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
-      {count ? (
-        <div className="ns-grid">
-          {filtered.map((a) => (
-            <Card key={a.slug} agent={a} />
-          ))}
-        </div>
-      ) : (
+
+      {filtered.length === 0 ? (
         <div className="ns-empty" role="status">
           {mode === "saved" ? (
             <>
-              <p>Bookmark an agent to keep it here on this browser.</p>
+              <p>
+                {isId
+                  ? "Simpan prompt favorit Anda agar mudah diakses kembali di browser ini."
+                  : "Bookmark a prompt to keep it here on this browser."}
+              </p>
               <Link
                 prefetch={false}
                 href="/ai-agents-toolkit"
                 className="ns-btn"
               >
-                Explore AI agents <ArrowRight size={18} />
+                {isId ? "Jelajahi Prompt Library" : "Explore AI agents"}{" "}
+                <ArrowRight size={18} />
               </Link>
             </>
           ) : (
             <>
-              <p>No matches. Try a different task or category.</p>
+              <p>
+                {isId
+                  ? "Tidak ada prompt yang cocok. Coba kata kunci atau kategori lain."
+                  : "No matches. Try a different task or category."}
+              </p>
               <button
+                type="button"
                 className="ns-btn"
                 onClick={() => {
                   setTerm("");
                   selectCategory("All");
                 }}
               >
-                Clear filters <X size={16} />
+                {isId ? "Hapus filter" : "Clear filters"} <X size={16} />
               </button>
             </>
           )}
+        </div>
+      ) : groupedByCategory ? (
+        <div className="ns-plib-groups" id="agents">
+          {groupedByCategory.map(({ role, agents: groupAgents }) => {
+            const accent = CATEGORY_META[role]?.accent || "#1557f9";
+            return (
+              <section
+                key={role}
+                id={`cat-${role.toLowerCase()}`}
+                className="ns-plib-group"
+              >
+                <div className="ns-plib-group-head">
+                  <div>
+                    <div className="ns-plib-group-title">
+                      <span
+                        className="ns-plib-dot"
+                        style={{ backgroundColor: accent }}
+                      />
+                      <h2>{getCategoryLabel(role, locale)}</h2>
+                      <span className="ns-plib-count">
+                        {groupAgents.length}{" "}
+                        {isId ? "prompt" : "prompts"}
+                      </span>
+                    </div>
+                    <p>{getCategoryDesc(role, locale)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="ns-link"
+                    onClick={() => selectCategory(role)}
+                  >
+                    {isId ? "Filter kategori ini" : "Filter this category"}{" "}
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+
+                <div className="ns-grid ns-pgrid">
+                  {groupAgents.map((a) => (
+                    <PromptCard key={a.slug} agent={a} locale={locale} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="ns-grid ns-pgrid">
+          {filtered.map((a) => (
+            <PromptCard key={a.slug} agent={a} locale={locale} />
+          ))}
         </div>
       )}
     </>
   );
 }
 
+/**
+ * Interactive Prompt Library Customizer (replaces multi-turn chat interview).
+ * Lets visitors fill in their specific context, pick their priority focus and output format,
+ * and immediately copy/download the live-generated Markdown prompt into ChatGPT, Claude, Gemini, or Perplexity.
+ */
 export function Editor({
   agent: a,
   ai = false,
+  locale = "en",
 }: {
   agent: Agent;
   ai?: boolean;
+  locale?: Locale;
 }) {
-  const [history, setHistory] = useState<Reply[]>([]);
-  const [draft, setDraft] = useState("");
-  // A fast input before hydration can leave the DOM ahead of the interview state.
-  const [interactive, setInteractive] = useState(false);
-  useEffect(() => setInteractive(true), []);
-  const [language, setLanguage] = useState("Match my language");
-  const [ready, setReady] = useState(false);
-  const active = nextTurn(a, history);
-  const focusInput = Boolean(active && !ready && !active.choices);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const latest = useRef<HTMLDivElement>(null);
-  const interacted = useRef(false);
+  const isId = locale === "id";
+  const [brief, setBrief] = useState("");
+  const [focusIndex, setFocusIndex] = useState<0 | 1>(0);
+  const [focusDetail, setFocusDetail] = useState("");
+  const [outputStyle, setOutputStyle] = useState<OutputFormatStyle>("detailed");
+  const [language, setLanguage] = useState(
+    isId ? "Bahasa Indonesia" : "Match my language",
+  );
   const [business, setBusiness] = useState("");
-  const text = instructions(a, history, language, business);
-  const [result, update] = useState<{
+
+  // Optional AI preview (only when admin enables AI provider)
+  const [previewResult, setPreviewResult] = useState<{
     forText: string;
     preview: string;
     error?: boolean;
   }>();
-  const [busy, wait] = useState(false);
-  const preview = result?.forText === text ? result.preview : "";
-  async function generate() {
-    wait(true);
+  const [busy, setBusy] = useState(false);
+
+  const selectedPath = a.paths[focusIndex] ?? a.paths[0];
+
+  const promptText = buildReadyPrompt(a, {
+    brief,
+    focusIndex,
+    focusDetail,
+    outputStyle,
+    language,
+    businessContext: business,
+  });
+
+  const preview =
+    previewResult?.forText === promptText ? previewResult.preview : "";
+
+  useEffect(() => {
+    trackAppEvent({
+      eventType: "prompt_open",
+      targetSlug: a.slug,
+      locale,
+    });
+  }, [a.slug, locale]);
+
+  async function generatePreview() {
+    setBusy(true);
     try {
+      const history = [
+        { question: a.opening, answer: brief.trim() || a.example },
+        { question: "Focus", answer: selectedPath.focus },
+        ...(focusDetail.trim()
+          ? [{ question: selectedPath.question, answer: focusDetail.trim() }]
+          : []),
+      ];
       const res = await fetch("/api/overview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -305,310 +525,284 @@ export function Editor({
       if (!res.ok) throw Error();
       const data = await res.json();
       if (!data.preview) throw Error();
-      update({ forText: text, preview: data.preview });
+      setPreviewResult({ forText: promptText, preview: data.preview });
     } catch {
-      update({ forText: text, preview: "", error: true });
+      setPreviewResult({ forText: promptText, preview: "", error: true });
     } finally {
-      wait(false);
+      setBusy(false);
     }
   }
 
-  useEffect(() => {
-    if (!interacted.current) return;
-    latest.current?.scrollIntoView({ block: "nearest" });
-    if (focusInput) field.current?.focus({ preventScroll: true });
-  }, [history, ready, focusInput]);
+  const wordCount = promptText.trim().split(/\s+/).length;
 
-  function answer(value: string) {
-    if (!active || !value.trim()) return;
-    interacted.current = true;
-    setHistory([
-      ...history,
-      { question: active.question, answer: value.trim() },
-    ]);
-    setDraft("");
-  }
-  function edit(i: number) {
-    interacted.current = true;
-    setReady(false);
-    setDraft(history[i].answer);
-    setHistory(history.slice(0, i));
-  }
   return (
-    <section className="ns-editor" aria-label="Agent setup">
-      <fieldset className="ns-interactive" disabled={!interactive}>
-        <div className="ns-dialog-header">
-          <h2>
-            {ready
-              ? "Your agent is ready"
-              : active
-                ? "Let’s talk"
-                : "Review your answers"}
-          </h2>
-          {(ready || history.length > 0) && (
+    <section
+      className="ns-prompt-studio"
+      aria-label={isId ? "Kustomisasi Prompt" : "Prompt customizer"}
+    >
+      {/* STEP 1: Fill Your Context */}
+      <div className="ns-ps-form">
+        <div className="ns-ps-head">
+          <div>
+            <span className="ns-ps-step">
+              {isId ? "Langkah 1 · Isi Konteks Anda" : "Step 1 · Fill Your Context"}
+            </span>
+            <h2>
+              {isId
+                ? "Sesuaikan prompt dengan kebutuhan Anda"
+                : "Tailor this prompt to your situation"}
+            </h2>
+          </div>
+          {(brief || focusDetail) && (
             <button
               type="button"
               className="ns-link"
               onClick={() => {
-                interacted.current = true;
-                update(undefined);
-                setHistory([]);
-                setDraft("");
-                setReady(false);
+                setBrief("");
+                setFocusDetail("");
+                setPreviewResult(undefined);
               }}
             >
-              <RotateCcw size={15} />
-              Restart
+              <RotateCcw size={14} />
+              {isId ? "Reset" : "Reset"}
             </button>
           )}
         </div>
+
         {a.opc && (
-          <ContextChoice onChange={setBusiness} included={!!business} />
+          <ContextChoice onChange={setBusiness} included={Boolean(business)} />
         )}
-        {!ready && (
-          <div className="ns-thread">
-            {history.map(({ question, answer }, i) => (
-              <div key={i} className="ns-turn">
-                <p>{question}</p>
-                <button
-                  type="button"
-                  aria-label={"Edit answer " + (i + 1)}
-                  title="Edit this reply and redo the next steps"
-                  onClick={() => edit(i)}
-                >
-                  {answer}
-                  <Pencil size={14} />
-                </button>
-              </div>
+
+        <div className="ns-ps-field">
+          <div className="ns-ps-label-row">
+            <label htmlFor="prompt-brief">{a.opening}</label>
+            <button
+              type="button"
+              className="ns-link"
+              onClick={() => setBrief(brief === a.example ? "" : a.example)}
+            >
+              {brief === a.example
+                ? isId
+                  ? "Kosongkan contoh"
+                  : "Clear example"
+                : isId
+                  ? "Isi contoh cepat"
+                  : "Use example brief"}
+            </button>
+          </div>
+          <textarea
+            id="prompt-brief"
+            rows={4}
+            maxLength={10000}
+            value={brief}
+            onChange={(e) => setBrief(e.target.value)}
+            placeholder={
+              isId
+                ? `Ceritakan konteks Anda di sini… (Contoh: ${a.example})`
+                : `Paste or describe your context here… (Example: ${a.example})`
+            }
+          />
+          <p className="ns-ps-hint">
+            {isId
+              ? "Opsional: boleh langsung klik Copy Prompt di bawah jika ingin mengisi langsung di ChatGPT/Claude/Gemini. Jangan masukkan password atau data rahasia."
+              : "Optional: you can copy the ready template right away or fill this in so it goes straight into your prompt. Leave out sensitive secrets."}
+          </p>
+        </div>
+
+        <fieldset className="ns-ps-field">
+          <legend>
+            {isId ? "Fokus utama yang diinginkan" : "Primary focus"}
+          </legend>
+          <div className="ns-ps-pills">
+            {a.paths.map((p, idx) => (
+              <button
+                key={p.focus}
+                type="button"
+                aria-pressed={focusIndex === idx}
+                className={focusIndex === idx ? "is-active" : undefined}
+                onClick={() => setFocusIndex(idx as 0 | 1)}
+              >
+                {p.focus}
+              </button>
             ))}
           </div>
-        )}
-        <div ref={latest}>
-          {!ready && active ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                answer(draft);
-              }}
-            >
-              <div className="ns-question" aria-live="polite">
-                <Image
-                  src="/brand/logo-mark.svg"
-                  width={28}
-                  height={28}
-                  alt=""
-                  unoptimized
-                />
-                <label htmlFor="context">{active.question}</label>
-              </div>
-              {active.choices && (
-                <div className="ns-choices">
-                  {active.choices.map((c) => (
-                    <button type="button" key={c} onClick={() => answer(c)}>
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <textarea
-                ref={field}
-                id="context"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                rows={history.length ? 3 : 4}
-                maxLength={10000}
-                placeholder={
-                  history.length === 0
-                    ? "Share a few details to get started…"
-                    : active.hint ||
-                      (active.choices
-                        ? "Or type your own answer…"
-                        : "Type your answer…")
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
-                    answer(draft);
-                }}
-              />
-              <div className="ns-reply">
-                {history.length === 0 ? (
-                  <button
-                    type="button"
-                    className="ns-link"
-                    onClick={() => {
-                      setDraft(draft === a.example ? "" : a.example);
-                      field.current?.focus();
-                    }}
-                  >
-                    {draft === a.example
-                      ? "Clear example"
-                      : "Use example brief"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="ns-link"
-                    onClick={() => answer("Not sure")}
-                  >
-                    I’m not sure
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  className="ns-btn ns-small"
-                  disabled={!draft.trim()}
-                >
-                  Send <Send size={16} />
-                </button>
-              </div>
-              <p className="ns-private">
-                Guided setup runs in this browser. Leave out sensitive details.
-              </p>
-              {history.length === 0 && !draft.trim() && (
-                <button
-                  className="ns-link"
-                  type="button"
-                  onClick={() => {
-                    interacted.current = true;
-                    setReady(true);
-                  }}
-                >
-                  Start the interview in my AI app <ArrowRight size={16} />
-                </button>
-              )}
-            </form>
-          ) : !ready ? (
-            <div className="ns-review">
-              <p>
-                Does this capture your goal? Select a reply to change it, or
-                confirm to build the agent.
-              </p>
-              <button className="ns-btn" onClick={() => setReady(true)}>
-                Confirm and build agent <ArrowRight size={17} />
-              </button>
-            </div>
-          ) : (
-            <>
-              <p aria-live="polite">
-                Copy the agent below and paste it into your AI chat. It will ask
-                one question at a time and wait for your approval before
-                drafting.
-              </p>
-              {history.length > 0 && (
-                <button
-                  type="button"
-                  className="ns-link"
-                  onClick={() => setReady(false)}
-                >
-                  Review answers
-                </button>
-              )}
-              <label className="ns-lang">
-                Conversation language
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                >
-                  {[
-                    "Match my language",
-                    "Bahasa Indonesia",
-                    "English",
-                    "Español",
-                    "Français",
-                    "日本語",
-                    "中文",
-                  ].map((l) => (
-                    <option key={l}>{l}</option>
-                  ))}
-                </select>
-              </label>
-            </>
-          )}
+        </fieldset>
+
+        <div className="ns-ps-field">
+          <label htmlFor="prompt-focus-detail">{selectedPath.question}</label>
+          <input
+            id="prompt-focus-detail"
+            type="text"
+            maxLength={1000}
+            value={focusDetail}
+            onChange={(e) => setFocusDetail(e.target.value)}
+            placeholder={
+              isId
+                ? "Tambahkan detail target, batasan, atau deadline (opsional)…"
+                : "Add specific targets, constraints, or deadlines (optional)…"
+            }
+          />
         </div>
-      </fieldset>
-      <div className={ready ? "ns-package" : "ns-package ns-fallback"}>
-        {ready && history.length > 0 && (
-          <div className="ns-brief">
-            <h3>Your overview</h3>
-            <p>
-              <strong>{a.name}</strong> · {a.summary}
-            </p>
-            <p>{history[0].answer}</p>
-            <ul>
-              {history.slice(1).map((r, i) => (
-                <li key={i}>
-                  <small>{r.question}</small>
-                  <br />
-                  {r.answer}
-                </li>
-              ))}
-            </ul>
-            {ai && (
-              <>
-                <p>
-                  Generate a short AI preview by sending these replies and any
-                  selected business context to the configured AI provider. Leave
-                  out sensitive information.
-                </p>
-                <button className="ns-link" disabled={busy} onClick={generate}>
-                  {busy
-                    ? "Preparing…"
-                    : preview
-                      ? "Refresh AI preview"
-                      : "Generate AI preview"}
+
+        <div className="ns-ps-row-two">
+          <fieldset className="ns-ps-field">
+            <legend>{isId ? "Gaya output AI" : "Output style"}</legend>
+            <div className="ns-ps-pills">
+              {(
+                [
+                  ["concise", isId ? "Ringkas" : "Concise"],
+                  ["detailed", isId ? "Lengkap" : "Detailed"],
+                  ["checklist", isId ? "Checklist" : "Checklist"],
+                ] as const
+              ).map(([val, lbl]) => (
+                <button
+                  key={val}
+                  type="button"
+                  aria-pressed={outputStyle === val}
+                  className={outputStyle === val ? "is-active" : undefined}
+                  onClick={() => setOutputStyle(val)}
+                >
+                  {lbl}
                 </button>
-              </>
-            )}
-            {preview && (
-              <p className="ns-output" role="status">
-                {preview}
-              </p>
-            )}
-            {result?.forText === text && result.error && (
-              <p role="alert">
-                Preview unavailable. Check for sensitive details or try again
-                later. Your Markdown is ready.
-              </p>
-            )}
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="ns-ps-field">
+            <label htmlFor="prompt-lang">
+              {isId ? "Bahasa jawaban AI" : "AI response language"}
+            </label>
+            <select
+              id="prompt-lang"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+            >
+              {[
+                "Match my language",
+                "Bahasa Indonesia",
+                "English",
+                "Español",
+                "Français",
+                "日本語",
+                "中文",
+              ].map((l) => (
+                <option key={l} value={l}>
+                  {l === "Match my language" && isId
+                    ? "Ikuti bahasa konteks saya"
+                    : l}
+                </option>
+              ))}
+            </select>
           </div>
-        )}
-        <div className="ns-buttons">
-          <CopyButton text={text} />
+        </div>
+      </div>
+
+      {/* STEP 2: Ready-to-Copy Prompt Card */}
+      <div className="ns-ps-output-card">
+        <div className="ns-ps-filebar">
+          <div className="ns-ps-filename">
+            <FileCode2 size={16} />
+            <code>{a.slug}.md</code>
+            <span>{getCategoryLabel(a.category, locale)}</span>
+          </div>
+          <span className="ns-ps-meta">
+            {wordCount} {isId ? "kata · Siap Copy" : "words · Ready to paste"}
+          </span>
+        </div>
+
+        <div className="ns-ps-actions">
+          <CopyButton
+            text={promptText}
+            slug={a.slug}
+            locale={locale}
+            label={isId ? "Copy Prompt ke Clipboard" : "Copy Prompt"}
+            copiedLabel={isId ? "Prompt Tersalin!" : "Copied!"}
+          />
           <a
             className="ns-btn ns-secondary"
             download={a.slug + ".md"}
             href={
               "data:text/markdown;charset=utf-8," +
-              encodeURIComponent(markdown(a.name, text, preview, history))
+              encodeURIComponent(promptText)
+            }
+            onClick={() =>
+              trackAppEvent({
+                eventType: "prompt_download",
+                targetSlug: a.slug,
+                locale,
+              })
             }
           >
-            <Download size={18} />
-            Download .md
-          </a>
-          <a
-            className="ns-btn ns-secondary"
-            href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
-            download={a.slug + ".txt"}
-          >
-            <Download size={18} /> Download
+            <Download size={17} />
+            <span>Download .md</span>
           </a>
         </div>
-        <div className="ns-apps">
+
+        <div className="ns-apps ns-ps-apps">
+          <span className="ns-ps-apps-label">
+            {isId ? "Lalu paste ke:" : "Then paste into:"}
+          </span>
           {[
             ["ChatGPT", "https://chatgpt.com/"],
             ["Claude", "https://claude.ai/"],
             ["Gemini", "https://gemini.google.com/"],
             ["Perplexity", "https://www.perplexity.ai/"],
           ].map(([name, url]) => (
-            <a key={name} href={url} rel="noreferrer" target="_blank">
+            <a
+              key={name}
+              href={url}
+              rel="noreferrer"
+              target="_blank"
+              onClick={() =>
+                trackAppEvent({
+                  eventType: "ai_launch",
+                  targetSlug: `${a.slug}:${name.toLowerCase()}`,
+                  locale,
+                })
+              }
+            >
               {name} <ArrowUpRight size={14} />
             </a>
           ))}
         </div>
-        <details open>
-          <summary>Agent instructions</summary>
-          <p className="ns-output">{text}</p>
-        </details>
+
+        <pre className="ns-output ns-ps-code">{promptText}</pre>
+
+        {ai && (
+          <div className="ns-ps-ai-preview">
+            <button
+              type="button"
+              className="ns-link"
+              disabled={busy}
+              onClick={generatePreview}
+            >
+              <Sparkles size={15} />
+              {busy
+                ? isId
+                  ? "Menyiapkan pratinjau AI…"
+                  : "Preparing AI preview…"
+                : preview
+                  ? isId
+                    ? "Segarkan pratinjau AI"
+                    : "Refresh AI preview"
+                  : isId
+                    ? "Lihat pratinjau AI cepat"
+                    : "Generate AI preview"}
+            </button>
+            {preview && (
+              <p className="ns-output" role="status">
+                {preview}
+              </p>
+            )}
+            {previewResult?.forText === promptText && previewResult.error && (
+              <p role="alert">
+                {isId
+                  ? "Pratinjau AI sedang tidak tersedia. Prompt Markdown Anda tetap siap disalin."
+                  : "Preview unavailable right now. Your Markdown prompt is ready to copy."}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
