@@ -134,31 +134,47 @@ describe("IP Visitor & App Usage Analytics", () => {
   });
 });
 
-describe("Prompt Library ready-to-copy builder", () => {
-  it("generates a clean ready-to-copy Markdown prompt with user context and OPC memory", () => {
+describe("Prompt Library ready-to-copy builder (Role · Context · Task · Format · Audience)", () => {
+  it("generates a structured 5-part Markdown prompt with Role, Context, Task, Format, and Audience", () => {
     const meeting = agents.find((a) => a.slug === "meeting-assistant")!;
-    const ready = buildReadyPrompt(meeting, {
-      brief: "Rapat operasional Senin: Budi kirim SOP baru hari Kamis.",
-      focusIndex: 0,
-      focusDetail: "Deadline Kamis jam 17:00 WIB",
-      outputStyle: "checklist",
-      language: "Bahasa Indonesia",
-      businessContext: "Business & customer: Pabrik roti skala UMKM di Bandung",
-    });
+    const ready = buildReadyPrompt(
+      meeting,
+      {
+        roleOverride: "Senior Operations Chief of Staff",
+        brief: "Rapat operasional Senin: Budi kirim SOP baru hari Kamis.",
+        focusIndex: 0,
+        focusDetail: "Deadline Kamis jam 17:00 WIB",
+        outputStyle: "checklist",
+        audience: "Manajer pabrik & tim produksi",
+        language: "Bahasa Indonesia",
+        businessContext: "Business & customer: Pabrik roti skala UMKM di Bandung",
+      },
+      "id",
+    );
 
-    expect(ready).toContain("name: meeting-assistant");
-    expect(ready).toContain("# Meeting Assistant");
+    expect(ready).toContain("## Role");
+    expect(ready).toContain("Senior Operations Chief of Staff");
+    expect(ready).toContain("## Context");
     expect(ready).toContain("Rapat operasional Senin: Budi kirim SOP baru hari Kamis.");
     expect(ready).toContain("Deadline Kamis jam 17:00 WIB");
     expect(ready).toContain("Pabrik roti skala UMKM di Bandung");
-    expect(ready).toContain("Bahasa Indonesia");
+    expect(ready).toContain("## Task");
     expect(ready).toContain(meeting.workflow);
+    expect(ready).toContain("## Format");
+    expect(ready).toContain("Bahasa Indonesia");
+    expect(ready).toContain("## Audience");
+    expect(ready).toContain("Manajer pabrik & tim produksi");
   });
 
-  it("includes helpful fill-in placeholders when copied directly without filling context", () => {
+  it("includes all 5 sections and helpful defaults when copied directly without filling context", () => {
     const first = agents[0];
-    const quick = buildReadyPrompt(first);
-    expect(quick).toContain("[Fill in your details here");
+    const quick = buildReadyPrompt(first, {}, "id");
+    expect(quick).toContain("## Role");
+    expect(quick).toContain("## Context");
+    expect(quick).toContain("[Fill in your context here");
+    expect(quick).toContain("## Task");
     expect(quick).toContain(first.workflow);
+    expect(quick).toContain("## Format");
+    expect(quick).toContain("## Audience");
   });
 });

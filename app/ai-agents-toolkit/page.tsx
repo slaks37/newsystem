@@ -69,14 +69,14 @@ export default async function Toolkit() {
       <div className="ns-plib-hero">
         <span className="ns-plib-eyebrow">
           {isId
-            ? `${agents.length} Template Prompt Siap Pakai · 1 Copy, 1 Paste`
-            : `${agents.length} Ready-to-Use Prompt Templates · One Copy, One Paste`}
+            ? `${agents.length} Prompt Library · Format Role · Context · Task · Format · Audience`
+            : `${agents.length} Prompt Library · Role · Context · Task · Format · Audience`}
         </span>
         <h1>{copy.library}</h1>
         <p>
           {isId
-            ? `Pilih prompt sesuai pekerjaan Anda, isi sedikit konteks bisnis atau tugas Anda, lalu langsung salin ke ChatGPT, Claude, Gemini, atau Perplexity.`
-            : `Pick a prompt for the work in front of you, fill in your own context, and copy-paste it straight into ChatGPT, Claude, Gemini, or Perplexity.`}
+            ? `Setiap prompt tersusun rapi dengan standar Role, Context, Task, Format, dan Audience. Isi konteks Anda, lalu langsung salin ke ChatGPT, Claude, Gemini, atau Perplexity.`
+            : `Every prompt follows the structured Role, Context, Task, Format, and Audience standard. Fill in your context and copy-paste straight into ChatGPT, Claude, Gemini, or Perplexity.`}
         </p>
 
         <div className="ns-ai-strip" aria-label="Compatible AI apps">

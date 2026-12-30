@@ -59,8 +59,8 @@ export default async function OPC() {
       <div className="ns-plib-hero">
         <span className="ns-plib-eyebrow">
           {isId
-            ? `${agents.length} Prompt OPC · 8 Divisi Bisnis Solo`
-            : `${agents.length} OPC Prompts · 8 Solo Founder Divisions`}
+            ? `${agents.length} Prompt OPC · 8 Divisi · Role · Context · Task · Format · Audience`
+            : `${agents.length} OPC Prompts · 8 Divisions · Role · Context · Task · Format · Audience`}
         </span>
         <h1>{copy.opc}</h1>
         <p>

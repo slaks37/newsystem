@@ -65,10 +65,14 @@ export function Divisions({
 
   const handleQuickCopy = async (agent: Agent) => {
     const businessContext = readSavedOpcContext();
-    const prompt = buildReadyPrompt(agent, {
-      language: isId ? "Bahasa Indonesia" : "Match my language",
-      businessContext,
-    });
+    const prompt = buildReadyPrompt(
+      agent,
+      {
+        language: isId ? "Bahasa Indonesia" : "Match my language",
+        businessContext,
+      },
+      locale,
+    );
     try {
       await navigator.clipboard.writeText(prompt);
       setCopiedSlug(agent.slug);

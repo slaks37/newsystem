@@ -21,8 +21,10 @@ import { roles } from "@/lib/data/roles";
 import {
   CATEGORY_META,
   buildReadyPrompt,
+  getAudienceSuggestions,
   getCategoryDesc,
   getCategoryLabel,
+  getDefaultAudience,
   type OutputFormatStyle,
 } from "@/lib/data/prompt-library";
 import { ContextChoice } from "./Memory";
@@ -156,9 +158,13 @@ function PromptCard({
 }) {
   const isId = locale === "id";
   const accent = CATEGORY_META[a.category]?.accent || "#1557f9";
-  const quickPrompt = buildReadyPrompt(a, {
-    language: isId ? "Bahasa Indonesia" : "Match my language",
-  });
+  const quickPrompt = buildReadyPrompt(
+    a,
+    {
+      language: isId ? "Bahasa Indonesia" : "Match my language",
+    },
+    locale,
+  );
 
   return (
     <article className="ns-card ns-pcard">
@@ -468,10 +474,12 @@ export function Editor({
   locale?: Locale;
 }) {
   const isId = locale === "id";
+  const [roleOverride, setRoleOverride] = useState("");
   const [brief, setBrief] = useState("");
   const [focusIndex, setFocusIndex] = useState<0 | 1>(0);
   const [focusDetail, setFocusDetail] = useState("");
   const [outputStyle, setOutputStyle] = useState<OutputFormatStyle>("detailed");
+  const [audience, setAudience] = useState("");
   const [language, setLanguage] = useState(
     isId ? "Bahasa Indonesia" : "Match my language",
   );
@@ -486,15 +494,23 @@ export function Editor({
   const [busy, setBusy] = useState(false);
 
   const selectedPath = a.paths[focusIndex] ?? a.paths[0];
+  const defaultAudience = getDefaultAudience(a.category, locale);
+  const audienceSuggestions = getAudienceSuggestions(a.category, locale);
 
-  const promptText = buildReadyPrompt(a, {
-    brief,
-    focusIndex,
-    focusDetail,
-    outputStyle,
-    language,
-    businessContext: business,
-  });
+  const promptText = buildReadyPrompt(
+    a,
+    {
+      roleOverride,
+      brief,
+      focusIndex,
+      focusDetail,
+      outputStyle,
+      audience,
+      language,
+      businessContext: business,
+    },
+    locale,
+  );
 
   const preview =
     previewResult?.forText === promptText ? previewResult.preview : "";
@@ -540,31 +556,33 @@ export function Editor({
       className="ns-prompt-studio"
       aria-label={isId ? "Kustomisasi Prompt" : "Prompt customizer"}
     >
-      {/* STEP 1: Fill Your Context */}
+      {/* STEP 1: Role · Context · Task · Format · Audience */}
       <div className="ns-ps-form">
         <div className="ns-ps-head">
           <div>
             <span className="ns-ps-step">
-              {isId ? "Langkah 1 · Isi Konteks Anda" : "Step 1 · Fill Your Context"}
+              Role · Context · Task · Format · Audience
             </span>
             <h2>
               {isId
-                ? "Sesuaikan prompt dengan kebutuhan Anda"
-                : "Tailor this prompt to your situation"}
+                ? "Isi konteks Anda, lalu copy ke AI"
+                : "Fill in your details, then copy to AI"}
             </h2>
           </div>
-          {(brief || focusDetail) && (
+          {(roleOverride || brief || focusDetail || audience) && (
             <button
               type="button"
               className="ns-link"
               onClick={() => {
+                setRoleOverride("");
                 setBrief("");
                 setFocusDetail("");
+                setAudience("");
                 setPreviewResult(undefined);
               }}
             >
               <RotateCcw size={14} />
-              {isId ? "Reset" : "Reset"}
+              Reset
             </button>
           )}
         </div>
@@ -573,9 +591,34 @@ export function Editor({
           <ContextChoice onChange={setBusiness} included={Boolean(business)} />
         )}
 
+        {/* 1. ROLE */}
+        <div className="ns-ps-field">
+          <label htmlFor="prompt-role">
+            1. Role{" "}
+            <span className="font-normal text-[#505e76]">
+              ({isId ? "Peran AI — opsional untuk diubah" : "AI Role — optional override"})
+            </span>
+          </label>
+          <input
+            id="prompt-role"
+            type="text"
+            maxLength={400}
+            value={roleOverride}
+            onChange={(e) => setRoleOverride(e.target.value)}
+            placeholder={
+              isId
+                ? `Default: Senior ${a.name} (${getCategoryLabel(a.category, locale)})`
+                : `Default: Senior ${a.name} (${getCategoryLabel(a.category, locale)})`
+            }
+          />
+        </div>
+
+        {/* 2. CONTEXT */}
         <div className="ns-ps-field">
           <div className="ns-ps-label-row">
-            <label htmlFor="prompt-brief">{a.opening}</label>
+            <label htmlFor="prompt-brief">
+              2. Context — {a.opening}
+            </label>
             <button
               type="button"
               className="ns-link"
@@ -598,20 +641,21 @@ export function Editor({
             onChange={(e) => setBrief(e.target.value)}
             placeholder={
               isId
-                ? `Ceritakan konteks Anda di sini… (Contoh: ${a.example})`
-                : `Paste or describe your context here… (Example: ${a.example})`
+                ? `Ceritakan situasi & data Anda… (Contoh: ${a.example})`
+                : `Describe your situation & data… (Example: ${a.example})`
             }
           />
           <p className="ns-ps-hint">
             {isId
-              ? "Opsional: boleh langsung klik Copy Prompt di bawah jika ingin mengisi langsung di ChatGPT/Claude/Gemini. Jangan masukkan password atau data rahasia."
-              : "Optional: you can copy the ready template right away or fill this in so it goes straight into your prompt. Leave out sensitive secrets."}
+              ? "Opsional: boleh langsung klik Copy Prompt jika ingin mengisi langsung di AI. Jangan masukkan password/rahasia."
+              : "Optional: copy right away or fill this in to embed directly into your prompt. Leave out secrets."}
           </p>
         </div>
 
+        {/* 3. TASK */}
         <fieldset className="ns-ps-field">
           <legend>
-            {isId ? "Fokus utama yang diinginkan" : "Primary focus"}
+            3. Task — {isId ? "Pilih fokus tugas utama" : "Choose primary task focus"}
           </legend>
           <div className="ns-ps-pills">
             {a.paths.map((p, idx) => (
@@ -626,10 +670,9 @@ export function Editor({
               </button>
             ))}
           </div>
-        </fieldset>
-
-        <div className="ns-ps-field">
-          <label htmlFor="prompt-focus-detail">{selectedPath.question}</label>
+          <label htmlFor="prompt-focus-detail" className="mt-2">
+            {selectedPath.question}
+          </label>
           <input
             id="prompt-focus-detail"
             type="text"
@@ -642,11 +685,14 @@ export function Editor({
                 : "Add specific targets, constraints, or deadlines (optional)…"
             }
           />
-        </div>
+        </fieldset>
 
+        {/* 4. FORMAT */}
         <div className="ns-ps-row-two">
           <fieldset className="ns-ps-field">
-            <legend>{isId ? "Gaya output AI" : "Output style"}</legend>
+            <legend>
+              4. Format — {isId ? "Gaya output" : "Output format"}
+            </legend>
             <div className="ns-ps-pills">
               {(
                 [
@@ -694,6 +740,37 @@ export function Editor({
               ))}
             </select>
           </div>
+        </div>
+
+        {/* 5. AUDIENCE */}
+        <div className="ns-ps-field">
+          <label htmlFor="prompt-audience">
+            5. Audience —{" "}
+            {isId ? "Siapa target pembaca/penerima hasil?" : "Who is the target audience?"}
+          </label>
+          <input
+            id="prompt-audience"
+            type="text"
+            maxLength={300}
+            value={audience}
+            onChange={(e) => setAudience(e.target.value)}
+            placeholder={defaultAudience}
+          />
+          {audienceSuggestions.length > 0 && (
+            <div className="ns-ps-pills">
+              {audienceSuggestions.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={audience === item}
+                  className={audience === item ? "is-active" : undefined}
+                  onClick={() => setAudience(audience === item ? "" : item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
