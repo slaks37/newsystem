@@ -31,7 +31,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       .where(eq(leads.id, id));
 
     await db.insert(auditLogs).values({
-      id: `audit-${crypto.randomUUID()}`,
+      id: crypto.randomUUID(),
       userId: user.userId,
       userEmail: user.email,
       action: "LEAD_UPDATED",

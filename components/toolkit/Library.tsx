@@ -15,7 +15,9 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
-import { type Agent, roles } from "@/lib/data/agents";
+import type { Agent } from "@/lib/data/agents";
+import { roles } from "@/lib/data/roles";
+import { markdown } from "@/lib/data/markdown";
 
 import { instructions, nextTurn, type Reply } from "@/lib/data/interview";
 import { ContextChoice } from "./Memory";
@@ -264,7 +266,13 @@ export function Library({
   );
 }
 
-export function Editor({ agent: a }: { agent: Agent }) {
+export function Editor({
+  agent: a,
+  ai = false,
+}: {
+  agent: Agent;
+  ai?: boolean;
+}) {
   const [history, setHistory] = useState<Reply[]>([]);
   const [draft, setDraft] = useState("");
   // A fast input before hydration can leave the DOM ahead of the interview state.
@@ -279,6 +287,31 @@ export function Editor({ agent: a }: { agent: Agent }) {
   const interacted = useRef(false);
   const [business, setBusiness] = useState("");
   const text = instructions(a, history, language, business);
+  const [result, update] = useState<{
+    forText: string;
+    preview: string;
+    error?: boolean;
+  }>();
+  const [busy, wait] = useState(false);
+  const preview = result?.forText === text ? result.preview : "";
+  async function generate() {
+    wait(true);
+    try {
+      const res = await fetch("/api/overview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: a.slug, history, language, business }),
+      });
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      if (!data.preview) throw Error();
+      update({ forText: text, preview: data.preview });
+    } catch {
+      update({ forText: text, preview: "", error: true });
+    } finally {
+      wait(false);
+    }
+  }
 
   useEffect(() => {
     if (!interacted.current) return;
@@ -318,6 +351,7 @@ export function Editor({ agent: a }: { agent: Agent }) {
               className="ns-link"
               onClick={() => {
                 interacted.current = true;
+                update(undefined);
                 setHistory([]);
                 setDraft("");
                 setReady(false);
@@ -493,8 +527,64 @@ export function Editor({ agent: a }: { agent: Agent }) {
         </div>
       </fieldset>
       <div className={ready ? "ns-package" : "ns-package ns-fallback"}>
+        {ready && history.length > 0 && (
+          <div className="ns-brief">
+            <h3>Your overview</h3>
+            <p>
+              <strong>{a.name}</strong> · {a.summary}
+            </p>
+            <p>{history[0].answer}</p>
+            <ul>
+              {history.slice(1).map((r, i) => (
+                <li key={i}>
+                  <small>{r.question}</small>
+                  <br />
+                  {r.answer}
+                </li>
+              ))}
+            </ul>
+            {ai && (
+              <>
+                <p>
+                  Generate a short AI preview by sending these replies and any
+                  selected business context to the configured AI provider. Leave
+                  out sensitive information.
+                </p>
+                <button className="ns-link" disabled={busy} onClick={generate}>
+                  {busy
+                    ? "Preparing…"
+                    : preview
+                      ? "Refresh AI preview"
+                      : "Generate AI preview"}
+                </button>
+              </>
+            )}
+            {preview && (
+              <p className="ns-output" role="status">
+                {preview}
+              </p>
+            )}
+            {result?.forText === text && result.error && (
+              <p role="alert">
+                Preview unavailable. Check for sensitive details or try again
+                later. Your Markdown is ready.
+              </p>
+            )}
+          </div>
+        )}
         <div className="ns-buttons">
           <CopyButton text={text} />
+          <a
+            className="ns-btn ns-secondary"
+            download={a.slug + ".md"}
+            href={
+              "data:text/markdown;charset=utf-8," +
+              encodeURIComponent(markdown(a.name, text, preview, history))
+            }
+          >
+            <Download size={18} />
+            Download .md
+          </a>
           <a
             className="ns-btn ns-secondary"
             href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}

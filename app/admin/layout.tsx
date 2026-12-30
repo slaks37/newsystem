@@ -33,9 +33,9 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-100 text-slate-900">
+    <div className="flex flex-col md:flex-row min-h-screen bg-slate-100 text-slate-900">
       <AdminSidebar user={user} />
-      <main className="flex-1 overflow-y-auto max-h-screen p-6 sm:p-10">
+      <main className="flex-1 min-w-0 overflow-y-auto md:max-h-screen p-4 sm:p-10">
         <div className="max-w-6xl mx-auto space-y-8">{children}</div>
       </main>
     </div>

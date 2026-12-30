@@ -1,4 +1,4 @@
-import { agents } from "@/lib/data/agents";
+import {readCatalog} from "@/lib/cms/store";
 import { MetadataRoute } from "next";
 import { MODULES_MAP } from "@/lib/data/modules";
 import { SOLUTIONS_MAP } from "@/lib/data/solutions";
@@ -12,7 +12,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space";
+  const agents=await readCatalog();
+ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space";
 
   // 1. Static marketing routes
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -20,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...[
       "/ai-agents-toolkit",
       "/jobs",
+      "/search",
       "/jobs/custom",
       "/opc",
       "/platforms",

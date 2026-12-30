@@ -30,7 +30,7 @@ export default async function ProjectOverviewPage({
   params: Promise<{ projectId: string }>;
 }) {
   const ctx = await getCustomerContext();
-  if (!ctx) redirect("/login");
+  if (!ctx) redirect("/login?workspace=1");
   const { projectId } = await params;
 
   const project = await requireProjectAccess(projectId, ctx.organizationId);

@@ -57,7 +57,7 @@ export function WorkspaceDashboardClient() {
     try {
       const res = await fetch("/api/projects");
       if (res.status === 401) {
-        router.push("/login");
+        router.push("/login?workspace=1");
         return;
       }
       const data = await res.json();

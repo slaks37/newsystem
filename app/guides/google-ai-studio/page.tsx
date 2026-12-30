@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/google-ai-studio" },
   title: "Build Your System with Google AI Studio",
   description:
     "Step-by-step illustrated tutorial to paste your NewSystem Quick Prototype Prompt into Google AI Studio Build and generate a live interactive prototype.",

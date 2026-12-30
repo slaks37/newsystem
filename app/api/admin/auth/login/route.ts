@@ -6,15 +6,29 @@ import { eq } from "drizzle-orm";
 import { setSessionCookie } from "@/lib/auth/session";
 import { UserRole } from "@/lib/auth/rbac";
 import crypto from "crypto";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, password } = await req.json();
+    if (!checkRateLimit("login:" + getClientIp(req), 10).allowed)
+      return NextResponse.json({ error: "Coba lagi nanti." }, { status: 429 });
+    const launcher = req.headers
+      .get("content-type")
+      ?.startsWith("application/x-www-form-urlencoded");
+    const { email, password } = launcher
+      ? Object.fromEntries(await req.formData())
+      : await req.json();
 
-    if (!email || !password) {
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email ||
+      !password ||
+      password.length > 128
+    ) {
       return NextResponse.json(
         { error: "Email dan password wajib diisi." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -25,10 +39,10 @@ export async function POST(req: NextRequest) {
       .where(eq(users.email, email.toLowerCase().trim()))
       .limit(1);
 
-    if (!user || !user.active) {
+    if (!user || !user.active || user.role === "CUSTOMER") {
       return NextResponse.json(
         { error: "Akun tidak ditemukan atau tidak aktif." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -36,7 +50,7 @@ export async function POST(req: NextRequest) {
     if (!passwordMatch) {
       return NextResponse.json(
         { error: "Password yang Anda masukkan salah." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -50,7 +64,7 @@ export async function POST(req: NextRequest) {
 
     // Record Audit Log
     await db.insert(auditLogs).values({
-      id: `audit-${crypto.randomUUID()}`,
+      id: crypto.randomUUID(),
       userId: user.id,
       userEmail: user.email,
       action: "USER_LOGIN",
@@ -59,6 +73,11 @@ export async function POST(req: NextRequest) {
       notes: `Pengguna ${user.email} (${user.role}) berhasil masuk ke CMS.`,
     });
 
+    if (launcher)
+      return NextResponse.redirect(
+        new URL("/admin/catalog", process.env.NEXT_PUBLIC_SITE_URL || req.url),
+        303,
+      );
     return NextResponse.json({
       success: true,
       user: {
@@ -72,7 +91,7 @@ export async function POST(req: NextRequest) {
     console.error("Login error:", err);
     return NextResponse.json(
       { error: "Terjadi kesalahan internal pada server saat login." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

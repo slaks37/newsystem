@@ -198,7 +198,7 @@ export const families: Record<string, Guide> = {
     "draft a civilian skills summary from non-sensitive examples, excluding tactical and operational details",
   ],
 };
-const local: Record<string, string> = {
+export const local: Record<string, string> = {
   "11-1021":
     "manajer operasional kepala cabang kepala operasional general manager",
   "11-3121": "hr hrd personalia manajer sdm kepala sumber daya manusia",
@@ -376,9 +376,9 @@ const specific: Record<string, Guide> = {
   ],
 };
 export const jobs = occupations;
-export function searchJobs(query: string, family: string) {
+export function searchJobs(query: string, family: string,source=jobs) {
   const words = query.trim().toLowerCase().slice(0, 100).split(/\s+/);
-  return jobs.filter((job) => {
+  return source.filter((job) => {
     if (family && job.code.slice(0, 2) !== family) return false;
     if (!words[0]) return true;
     const index = [

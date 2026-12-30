@@ -223,7 +223,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             ) : (
               <>
                 Already have a workspace?{" "}
-                <Link href="/login" className="font-semibold text-brand-blue hover:underline">
+                <Link href="/login?workspace=1" className="font-semibold text-brand-blue hover:underline">
                   Sign in
                 </Link>
               </>

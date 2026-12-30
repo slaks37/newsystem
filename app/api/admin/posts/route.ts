@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
 
     const db = getDatabase();
-    const postId = `post-${crypto.randomUUID()}`;
+    const postId = crypto.randomUUID();
 
     // 1. Insert Post
     await db.insert(posts).values({
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
 
     // 2. Insert Initial Revision
     await db.insert(postRevisions).values({
-      id: `rev-${crypto.randomUUID()}`,
+      id: crypto.randomUUID(),
       postId,
       editorId: user.userId,
       revisionNumber: 1,
@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     // 3. Audit Log
     await db.insert(auditLogs).values({
-      id: `audit-${crypto.randomUUID()}`,
+      id: crypto.randomUUID(),
       userId: user.userId,
       userEmail: user.email,
       action: "POST_CREATED",

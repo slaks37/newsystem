@@ -18,6 +18,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "Sesi tidak sah." }, { status: 401 });
     }
 
+    if (user.role==="CUSTOMER")return NextResponse.json({error:"Akses ditolak"},{status:403});
     const db = getDatabase();
     const [existingPost] = await db
       .select()
@@ -29,6 +30,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "Artikel tidak ditemukan." }, { status: 404 });
     }
 
+    if (!hasPermission(user.role, "posts:edit_any")) return NextResponse.json({error:"Akses ditolak"},{status:403});
     const json = await req.json();
     const {
       title,
@@ -90,7 +92,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     // 2. Save Revision History
     if (content || title) {
       await db.insert(postRevisions).values({
-        id: `rev-${crypto.randomUUID()}`,
+        id: crypto.randomUUID(),
         postId: id,
         editorId: user.userId,
         revisionNumber: newRevisionNumber,
@@ -103,7 +105,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
 
     // 3. Audit Log
     await db.insert(auditLogs).values({
-      id: `audit-${crypto.randomUUID()}`,
+      id: crypto.randomUUID(),
       userId: user.userId,
       userEmail: user.email,
       action: "POST_UPDATED",
@@ -141,7 +143,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     await db.delete(posts).where(eq(posts.id, id));
 
     await db.insert(auditLogs).values({
-      id: `audit-${crypto.randomUUID()}`,
+      id: crypto.randomUUID(),
       userId: user.userId,
       userEmail: user.email,
       action: "POST_DELETED",

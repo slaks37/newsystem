@@ -14,7 +14,7 @@ export default function PrivacyPage() {
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
           Kebijakan Privasi
         </h1>
-        <p className="text-xs text-slate-400">Terakhir diperbarui: 10 Oktober 2026</p>
+        <p className="text-xs text-slate-400">Terakhir diperbarui: 30 Desember 2026</p>
       </div>
 
       <div className="prose-newsystem space-y-6 text-sm text-slate-700 leading-relaxed">
@@ -22,6 +22,9 @@ export default function PrivacyPage() {
           NewSystem (&ldquo;kami&rdquo;, &ldquo;kita&rdquo;, atau &ldquo;perusahaan&rdquo;) berkomitmen untuk melindungi privasi pengunjung situs web dan kerahasiaan data operasional mitra manufaktur kami. Kebijakan ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.
         </p>
 
+        <h2 className="text-xl font-bold text-slate-900 mt-6 mb-2">Katalog dan pratinjau AI</h2>
+        <p>Jawaban wawancara diproses di browser. Penanda agen dan konteks bisnis yang Anda simpan tersimpan di browser tersebut. File unduhan dapat memuat jawaban, konteks yang dipilih, serta pratinjau. Periksa isinya sebelum berbagi. Permintaan pencarian dikirim ke server NewSystem untuk mencocokkan konten publik.</p>
+        <p>Jika fitur AI aktif, memilih pratinjau akan mengirim jawaban dan konteks yang disertakan ke penyedia AI melalui server NewSystem. Memilih interpretasi AI juga mengirim pertanyaan pencarian ke penyedia. Kami mencatat jumlah permintaan AI harian dengan pengenal alamat IP yang disamarkan. Hindari memasukkan data pribadi, kata sandi, atau informasi rahasia.</p>
         <h2 className="text-xl font-bold text-slate-900 mt-6 mb-2">1. Informasi yang Kami Kumpulkan</h2>
         <p>
           Kami mengumpulkan data bisnis yang Anda berikan secara sukarela melalui formulir konsultasi, pendaftaran Design Partner, atau buletin wawasan manufaktur. Informasi tersebut mencakup: nama lengkap, alamat email bisnis, nomor telepon/WhatsApp, nama perusahaan, sektor industri, dan catatan tantangan operasional pabrik.

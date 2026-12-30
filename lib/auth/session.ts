@@ -14,26 +14,47 @@ export interface SessionPayload {
   [key: string]: unknown;
 }
 
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.CMS_JWT_SECRET || "newsystem_default_dev_super_secret_jwt_key_32_chars_min"
-);
-
+function signingKey(elevated: boolean) {
+  const fallback =
+    process.env.NODE_ENV === "production"
+      ? undefined
+      : "newsystem_local_session_for_development_only";
+  const value =
+    (elevated ? process.env.NS_OWNER_SESSION_KEY : undefined) ||
+    process.env.CMS_JWT_SECRET ||
+    fallback;
+  if (!value) throw new Error("Session signing key is missing");
+  return new TextEncoder().encode(value);
+}
 const SESSION_COOKIE_NAME = "newsystem_cms_session";
 const SESSION_EXPIRATION_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
-export async function createSessionToken(payload: SessionPayload): Promise<string> {
+export async function createSessionToken(
+  payload: SessionPayload,
+): Promise<string> {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_EXPIRATION_SECONDS}s`)
-    .sign(SECRET_KEY);
+    .sign(signingKey(payload.role !== "CUSTOMER"));
 }
 
-export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
+export async function verifySessionToken(
+  token: string,
+): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, SECRET_KEY, {
+    const { payload } = await jwtVerify(token, signingKey(true), {
       algorithms: ["HS256"],
     });
+    return payload as unknown as SessionPayload;
+  } catch {
+    if (!process.env.NS_OWNER_SESSION_KEY) return null;
+  }
+  try {
+    const { payload } = await jwtVerify(token, signingKey(false), {
+      algorithms: ["HS256"],
+    });
+    if (payload.role !== "CUSTOMER") return null;
     return payload as unknown as SessionPayload;
   } catch {
     return null;
@@ -51,7 +72,9 @@ export async function getCurrentUser(): Promise<SessionPayload | null> {
   }
 }
 
-export async function setSessionCookie(payload: SessionPayload): Promise<string> {
+export async function setSessionCookie(
+  payload: SessionPayload,
+): Promise<string> {
   const token = await createSessionToken(payload);
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {

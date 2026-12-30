@@ -1,0 +1,17 @@
+export const roles = [
+  "HR",
+  "Operations",
+  "Product",
+  "Finance",
+  "Marketing",
+  "Productivity",
+  "Research",
+  "Sales",
+  "Writing",
+  "Development",
+  "Design",
+  "Education",
+  "Support",
+  "Strategy",
+  "Data",
+] as const;

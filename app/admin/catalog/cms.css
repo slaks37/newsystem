@@ -1,0 +1,114 @@
+.studio {
+  max-width: 940px;
+  margin: auto;
+  color: #12213c;
+}
+.studio h1 {
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.studio h2 {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+.studio-panel {
+  border: 1px solid #dae1ef;
+  background: white;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 36px);
+  margin: 18px 0;
+}
+.studio-panel p {
+  font-size: 14px;
+  color: #53647e;
+  margin: 12px 0;
+}
+.studio nav,
+.studio-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+  align-items: center;
+}
+.studio a {
+  color: #0b52ce;
+}
+.studio nav a,
+.studio button {
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  background: #e9effa;
+}
+.studio nav [aria-current="true"],
+.studio button {
+  background: #134fe0;
+  color: white;
+}
+.studio-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-top: 1px solid #e7ecf5;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.studio-row small {
+  display: block;
+  font-weight: 400;
+  color: #64738b;
+}
+.studio-row strong {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.studio-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.studio label {
+  display: block;
+  margin: 15px 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+.studio input:not([type="checkbox"]),
+.studio select,
+.studio textarea {
+  display: block;
+  border: 1px solid #cdd7e7;
+  border-radius: 10px;
+  padding: 12px;
+  width: 100%;
+  font-weight: 400;
+  margin-top: 6px;
+  background: white;
+}
+.studio input[readonly] {
+  background: #eef2f7;
+}
+.studio-filter input {
+  flex: 1;
+  min-width: 100px;
+}
+.studio [role="status"],
+.studio [role="alert"] {
+  background: #dff9ee;
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+.studio [role="alert"] {
+  background: #ffe7d7;
+}
+@media (max-width: 800px) {
+  .studio-two {
+    display: block;
+  }
+}

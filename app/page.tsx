@@ -6,7 +6,8 @@ import {
   Plus,
   Check,
 } from "lucide-react";
-import { agents,featured } from "@/lib/data/agents";
+import { readFeatured, readEntry, pageCopy } from "@/lib/cms/store";
+export const dynamic = "force-dynamic";
 import { meta, toolkit } from "@/lib/data/toolkit-seo";
 import { Stage } from "@/components/toolkit/Stage";
 import { Library } from "@/components/toolkit/Library";
@@ -35,21 +36,23 @@ const faq = [
     "NewSystem prepares the instructions. They run when you submit them in your AI app. Scheduling, file access and external actions require separate setup and permissions in that app.",
   ],
 ];
-export default function Home() {
+export default async function Home() {
+  const [featured, meeting, copy] = await Promise.all([
+    readFeatured(),
+    readEntry("meeting-assistant", "agent"),
+    pageCopy(),
+  ]);
   return (
     <div className="ns">
       <section className="ns-hero">
         <div className="ns-wrap">
           <div className="ns-copy">
             <h1>
-              Your AI team,
+              {copy.headline}
               <br />
-              <em>ready to work.</em>
+              <em>{copy.accent}</em>
             </h1>
-            <p>
-              Choose an agent for your task. Answer a few questions, then
-              continue the conversation in ChatGPT, Claude, or Gemini.
-            </p>
+            <p>{copy.intro}</p>
             <div className="ns-buttons">
               <Link prefetch={false} className="ns-btn" href={toolkit}>
                 Explore AI agents <ArrowRight size={19} />
@@ -110,27 +113,29 @@ export default function Home() {
               </li>
             </ol>
           </div>
-          <article>
-            <span className="ns-role">Meeting Assistant · Example</span>
-            <h3>Your notes</h3>
-            <p>{agents[1].example}</p>
-            <h3>Meeting Assistant</h3>
-            <p>Would you like an action list or a recap of the decisions?</p>
-            <h3>You</h3>
-            <p>An action list for the team.</p>
-            <h3>Meeting Assistant</h3>
-            <p>
-              Jo owns the menu update. Who should confirm printing costs, or
-              should I leave that open?
-            </p>
-            <Link
-              prefetch={false}
-              className="ns-link"
-              href={toolkit + "/meeting-assistant"}
-            >
-              Try this agent <ArrowUpRight size={17} />
-            </Link>
-          </article>
+          {meeting && (
+            <article>
+              <span className="ns-role">Meeting Assistant · Example</span>
+              <h3>Your notes</h3>
+              <p>{meeting.example}</p>
+              <h3>Meeting Assistant</h3>
+              <p>Would you like an action list or a recap of the decisions?</p>
+              <h3>You</h3>
+              <p>An action list for the team.</p>
+              <h3>Meeting Assistant</h3>
+              <p>
+                Jo owns the menu update. Who should confirm printing costs, or
+                should I leave that open?
+              </p>
+              <Link
+                prefetch={false}
+                className="ns-link"
+                href={toolkit + "/meeting-assistant"}
+              >
+                Try this agent <ArrowUpRight size={17} />
+              </Link>
+            </article>
+          )}
         </div>
       </section>
       <section className="ns-wrap ns-faq">

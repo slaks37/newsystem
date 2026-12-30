@@ -29,13 +29,13 @@ export function getDatabase(): DrizzleDb {
       });
       globalDb = drizzlePg(pool, { schema });
       return globalDb;
-    } catch (e) {
-      console.warn("Failed to connect to external PostgreSQL, falling back to embedded PGlite:", e);
+    } catch {
+      throw new Error("Database configuration error");
     }
   }
 
   // Fallback to embedded PGlite (genuine WASM PostgreSQL on disk)
-  let dataDir = path.join(process.cwd(), ".data", "pglite");
+  let dataDir = path.join(process.cwd(),process.env.NS_CMS_LOCAL==="1"? ".data/cms-private/sandbox" : ".data", "pglite");
   try {
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });

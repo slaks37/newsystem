@@ -20,7 +20,7 @@ export default async function WorkspaceLayout({
 }) {
   const ctx = await getCustomerContext();
   if (!ctx) {
-    redirect("/login");
+    redirect("/login?workspace=1");
   }
 
   return (

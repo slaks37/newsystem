@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { jobs, searchJobs, families } from "@/lib/data/jobs";
+import { pageCopy, jobIndex } from "@/lib/cms/store";
+import { searchJobs, families } from "@/lib/data/jobs";
 import { meta } from "@/lib/data/toolkit-seo";
 export const metadata = meta(
   "/jobs",
@@ -10,16 +11,20 @@ export const metadata = meta(
 type Params = Promise<{ q?: string; family?: string }>;
 export default async function Jobs({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;
+  const [jobs, copy] = await Promise.all([
+    jobIndex(Boolean(params.q)),
+    pageCopy(),
+  ]);
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const family =
     typeof params.family === "string" && Object.hasOwn(families, params.family)
       ? params.family
       : "";
-  const matches = searchJobs(q, family);
+  const matches = searchJobs(q, family, jobs);
   const filtered = !!(q || family);
   return (
     <section className="ns ns-wrap ns-page">
-      <h1>AI agents by profession</h1>
+      <h1>{copy.jobs}</h1>
       <p>
         Find your role among {jobs.length.toLocaleString("en-US")} occupations
         in 23 job families. Each guide pairs your role with questions about the
@@ -124,7 +129,7 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
             HR
           </a>{" "}
           and{" "}
-          <a href="https://id.jobstreet.com/id/pembantu%2Bgudang-jobs/in-Indonesia">
+          <a href="https://id.jobstreet.com/id/warehouse%2Badmin-jobs">
             warehouse work
           </a>
           .

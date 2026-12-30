@@ -5,6 +5,17 @@ export async function initializeDatabase(): Promise<void> {
   const db = getDatabase();
 
   const ddlStatements = [
+    `CREATE TABLE IF NOT EXISTS ns_catalog (
+      slug text PRIMARY KEY, kind text NOT NULL, data jsonb NOT NULL,
+      keywords text NOT NULL DEFAULT '', position int NOT NULL DEFAULT 5000,
+      published boolean NOT NULL DEFAULT false, featured boolean NOT NULL DEFAULT false,
+      revision int NOT NULL DEFAULT 1
+    )`,
+    `CREATE TABLE IF NOT EXISTS ns_pages (id int PRIMARY KEY, value jsonb NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS ns_provider (id int PRIMARY KEY, endpoint text NOT NULL,
+     model text NOT NULL, secret text NOT NULL, overview boolean NOT NULL, search boolean NOT NULL, daily int NOT NULL)`,
+    `ALTER TABLE ns_provider ADD COLUMN IF NOT EXISTS editorial boolean NOT NULL DEFAULT false`,
+    `CREATE TABLE IF NOT EXISTS ns_ai_usage (day date NOT NULL DEFAULT current_date, bucket text NOT NULL, calls int NOT NULL, PRIMARY KEY(day,bucket))`,
     `CREATE TABLE IF NOT EXISTS users (
       id VARCHAR(36) PRIMARY KEY,
       email VARCHAR(255) NOT NULL UNIQUE,
@@ -76,6 +87,15 @@ export async function initializeDatabase(): Promise<void> {
       updated_at TIMESTAMP NOT NULL DEFAULT NOW()
     );`,
 
+    `CREATE OR REPLACE VIEW ns_public_search AS
+    SELECT data->>'name' AS title, CASE WHEN kind='agent' THEN '/ai-agents-toolkit/'||slug WHEN kind='custom' THEN '/jobs/custom' ELSE '/jobs/'||substr(slug,5) END AS url,
+    CASE WHEN kind='custom' THEN 'job' ELSE kind END AS kind, data->>'category' AS category,
+    data->'opc'->>'division' AS division,data->'opc'->>'track' AS track,
+    lower(concat_ws(' ',slug,data->>'name',data->>'summary',data->>'category',data->'opc'->>'division',data->>'paths',keywords)) AS search_text
+    FROM ns_catalog WHERE published
+    UNION ALL
+    SELECT p.title, '/blog/'||p.slug,'article',c.name,NULL,NULL,lower(concat_ws(' ',p.title,p.excerpt,c.name,p.content))
+    FROM posts p LEFT JOIN categories c ON c.id=p.primary_category_id WHERE p.status='PUBLISHED' AND p.published_at<=now()`,
     `CREATE TABLE IF NOT EXISTS post_tags (
       post_id VARCHAR(36) NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
       tag_id VARCHAR(36) NOT NULL REFERENCES tags(id) ON DELETE CASCADE,

@@ -51,7 +51,7 @@ export function Divisions({
       </div>
       <div className="ns-divisions">
         {groups.map((group, i) => {
-          const Icon = icons[i];
+          const Icon = icons[i%icons.length];
           return (
             <section key={group}>
               <h2>

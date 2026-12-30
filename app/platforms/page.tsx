@@ -4,6 +4,7 @@ import { AI_DESTINATIONS } from "@/lib/data/ai-destinations";
 import { AlertCircle, ArrowRight, ExternalLink, Package } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/platforms" },
   title: "Supported AI Platforms & Onboarding Guides",
   description:
     "Compare and configure Google AI Studio, Google Antigravity, ChatGPT/Codex, Claude/Claude Code, Cursor, and other compatible AI coding agents with NewSystem.",

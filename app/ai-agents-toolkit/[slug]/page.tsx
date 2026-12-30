@@ -1,14 +1,16 @@
+import { status } from "@/lib/cms/provider";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { agents } from "@/lib/data/agents";
+import { readEntry, readCatalog } from "@/lib/cms/store";
+export const dynamic = "force-dynamic";
 import { site, meta, toolkit } from "@/lib/data/toolkit-seo";
 import { Editor, Save, Portrait } from "@/components/toolkit/Library";
 type Props = { params: Promise<{ slug: string }> };
-export const generateStaticParams = () => agents.map(({ slug }) => ({ slug }));
+
 async function getAgent({ params }: Props) {
   const { slug } = await params;
-  return agents.find((a) => a.slug === slug) ?? notFound();
+  return (await readEntry(slug, "agent")) ?? notFound();
 }
 export async function generateMetadata(props: Props) {
   const a = await getAgent(props);
@@ -21,6 +23,7 @@ export async function generateMetadata(props: Props) {
 }
 export default async function AgentPage(props: Props) {
   const a = await getAgent(props);
+  const agents = await readCatalog();
   const crumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -39,7 +42,9 @@ export default async function AgentPage(props: Props) {
     <div className="ns ns-wrap ns-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(crumbs).replaceAll("<", "\\u003c"),
+        }}
       />
       <Link prefetch={false} className="ns-link" href={toolkit}>
         <ArrowLeft size={18} /> All AI agents
@@ -60,7 +65,7 @@ export default async function AgentPage(props: Props) {
           <h1>{a.name}</h1>
           <p>{a.summary}</p>
         </div>
-        <Editor key={a.slug} agent={a} />
+        <Editor ai={(await status()).overview} key={a.slug} agent={a} />
         <div className="ns-examples">
           <h2>Example brief</h2>
           <p>{a.example}</p>
@@ -68,7 +73,7 @@ export default async function AgentPage(props: Props) {
           <p>{a.result}</p>
           <h2>More in {a.category}</h2>
           {agents
-            .filter((b) => b !== a && b.category === a.category)
+            .filter((b) => b.slug !== a.slug && b.category === a.category)
             .slice(0, 4)
             .map((b) => (
               <Link

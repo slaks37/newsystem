@@ -29,7 +29,7 @@ export default function AiAssistantPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal memproses permintaan AI.");
 
-      setResult(data.suggestion);
+      setResult((data.generated ? "" : "Templat lokal · AI tidak digunakan\n\n")+data.suggestion);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -52,7 +52,7 @@ export default function AiAssistantPage() {
           <span>AI Editorial Assistant</span>
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Bantu tim editorial merancang outline artikel teknis, mengoptimasi judul, dan memverifikasi kepatuhan klaim.
+          Buat panduan praktis untuk agen AI, profesi dan bisnis solo. Permintaan memakai penyedia yang diaktifkan di Token AI. Hindari data rahasia.
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export default function AiAssistantPage() {
 
             <div>
               <label className="block font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Topik Utama / Masalah Manufaktur <span className="text-rose-500">*</span>
+                Topik atau tugas pengguna <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"

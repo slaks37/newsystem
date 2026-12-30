@@ -46,7 +46,7 @@ export function IntakeWizardClient({ projectId }: { projectId: string }) {
       try {
         const res = await fetch(`/api/projects/${projectId}/intake`);
         if (res.status === 401) {
-          router.push("/login");
+          router.push("/login?workspace=1");
           return;
         }
         const data = await res.json();

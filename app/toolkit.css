@@ -1596,3 +1596,97 @@
 fieldset.ns-interactive {
   min-width: 0;
 }
+.ns-discover {
+  margin-top: 20px;
+}
+.ns-query {
+  max-width: 850px;
+}
+.ns-query form > div,
+.ns-query > a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.ns-query form input:not([type="checkbox"]) {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #ccd7e5;
+  padding: 15px 16px;
+  border-radius: 14px;
+}
+.ns-query label {
+  display: block;
+  font-size: 14px;
+  margin-top: 14px;
+}
+.ns-query .ns-shortcuts {
+  margin-top: 18px;
+}
+.ns-query .ns-shortcuts button,
+.ns-query summary {
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--blue);
+  background: white;
+  padding: 0;
+}
+.ns-query details {
+  margin: 16px 0;
+}
+.ns-query pre {
+  background: #eef3ff;
+  font-size: 13px;
+  padding: 16px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ns-query > a {
+  justify-content: space-between;
+  padding: 18px 0;
+  font-size: 18px;
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+.ns-query small {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--slate);
+  text-transform: capitalize;
+}
+.ns-query > a:hover {
+  color: var(--blue);
+}
+.ns-brief {
+  background: white;
+  border-radius: 16px;
+  padding: 18px;
+  margin-top: 18px;
+}
+.ns-brief h3 {
+  font-size: 20px;
+}
+.ns-brief ul {
+  padding: 8px 0 8px 18px;
+  list-style: disc;
+  font-size: 15px;
+}
+.ns-brief p {
+  font-size: 15px;
+  white-space: pre-wrap;
+  margin-top: 8px;
+}
+.ns-package .ns-buttons .ns-btn {
+  padding-inline: 16px;
+  font-size: 14px;
+  min-height: 48px;
+}
+@media (max-width: 520px) {
+  .ns-query form .ns-btn {
+    font-size: 14px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+}

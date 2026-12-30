@@ -34,6 +34,8 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
   const pathname = usePathname();
 
   const navItems = [
+    {name:"Agen, OPC & Profesi",href:"/admin/catalog",icon:Sparkles},
+    {name:"Pencarian & Token AI",href:"/admin/catalog?tab=ai",icon:Sliders},
     { name: "Ikhtisar (Overview)", href: "/admin", icon: LayoutDashboard },
     { name: "System Builder Ops", href: "/admin/builder", icon: ShieldCheck },
     { name: "Prompt Templates & AI", href: "/admin/builder/templates", icon: Sparkles },
@@ -56,7 +58,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
   };
 
   return (
-    <aside className="w-64 bg-navy text-slate-300 flex flex-col justify-between border-r border-slate-800 min-h-screen">
+    <aside className="w-full md:w-64 bg-navy text-slate-300 flex flex-col justify-between border-r border-slate-800 md:min-h-screen max-h-48 md:max-h-screen overflow-y-auto shrink-0">
       <div>
         {/* Brand Header */}
         <div className="p-6 border-b border-slate-800">

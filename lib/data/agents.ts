@@ -1,21 +1,6 @@
 import { specialists } from "./specialists";
-export const roles = [
-  "HR",
-  "Operations",
-  "Product",
-  "Finance",
-  "Marketing",
-  "Productivity",
-  "Research",
-  "Sales",
-  "Writing",
-  "Development",
-  "Design",
-  "Education",
-  "Support",
-  "Strategy",
-  "Data",
-] as const;
+import {roles} from "./roles";
+export {roles};
 export type Branch = { focus: string; question: string };
 export type Agent = {
   slug: string;

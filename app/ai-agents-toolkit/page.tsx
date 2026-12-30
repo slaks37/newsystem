@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BriefcaseBusiness, Network, ArrowUpRight } from "lucide-react";
-import { catalog as agents } from "@/lib/data/agents";
+import { readCatalog, pageCopy, jobCount } from "@/lib/cms/store";
+export const dynamic = "force-dynamic";
 import { Library } from "@/components/toolkit/Library";
 import { site, meta, toolkit } from "@/lib/data/toolkit-seo";
 export const metadata = meta(
@@ -8,7 +9,13 @@ export const metadata = meta(
   "AI Agent Library | Interactive Agents for Work",
   "Explore AI agent templates for HR, operations, finance, product development, marketing and sales. See examples, then copy or download instructions.",
 );
-export default function Toolkit() {
+export default async function Toolkit() {
+  const [agents, copy, jobs] = await Promise.all([
+    readCatalog(),
+    pageCopy(),
+    jobCount(),
+  ]);
+  const skills = agents.filter((a) => a.opc);
   const list = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -24,9 +31,11 @@ export default function Toolkit() {
     <section className="ns ns-wrap ns-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(list).replaceAll("<", "\\u003c"),
+        }}
       />
-      <h1>AI Agent Library</h1>
+      <h1>{copy.library}</h1>
       <p>
         Explore {agents.length} conversational agents. Choose a task, answer a
         few questions and take your personalized agent into your AI chat.
@@ -35,18 +44,27 @@ export default function Toolkit() {
         <Link prefetch={false} href="/jobs">
           <BriefcaseBusiness />
           <span>
-            Find your profession<small>Search 1,016 occupations</small>
+            Find your profession
+            <small>Search {jobs.toLocaleString("en-US")} occupations</small>
           </span>
           <ArrowUpRight />
         </Link>
         <Link prefetch={false} href="/opc">
           <Network />
           <span>
-            Run a one-person company<small>30 skills across 8 divisions</small>
+            Run a one-person company
+            <small>
+              {skills.length} skills across{" "}
+              {new Set(skills.map((a) => a.opc?.division)).size} divisions
+            </small>
           </span>
           <ArrowUpRight />
         </Link>
       </div>
+      <Link href="/search" className="ns-link ns-discover">
+        Ask a question across agents, jobs and articles{" "}
+        <ArrowUpRight size={16} />
+      </Link>
       <Library mode="agents" items={agents} />
     </section>
   );

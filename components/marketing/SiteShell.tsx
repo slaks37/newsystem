@@ -9,7 +9,7 @@ const links = [
   ["Agent Library", "/ai-agents-toolkit"],
   ["By profession", "/jobs"],
   ["OPC skills", "/opc"],
-  ["How it works", "/#how-it-works"],
+  ["Search", "/search"],
   ["Blog", "/blog"],
 ];
 function Logo() {
@@ -86,8 +86,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 onClick={() => (menu.current!.open = false)}
               >
                 {nav}
-                <Link prefetch={false} href="/workspace">
-                  Workspace
+                <Link prefetch={false} href="/jobs/custom">
+                  Custom agent
                 </Link>
               </nav>
             </details>
@@ -109,8 +109,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
           <div>
             <strong>Resources</strong>
-            <Link prefetch={false} href="/workspace">
-              System Builder
+            <Link prefetch={false} href="/search">
+              Search the catalog
             </Link>
             <Link prefetch={false} href="/platforms">
               AI platforms
@@ -130,8 +130,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <Link prefetch={false} href="/contact">
               Contact
             </Link>
-            <Link prefetch={false} href="/login">
-              Sign in
+            <Link prefetch={false} href="/jobs/custom">
+              Custom agent
             </Link>
             <Link prefetch={false} href="/saved">
               Saved agents
