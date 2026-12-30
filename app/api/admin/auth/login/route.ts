@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { getDatabase } from "@/lib/db";
 import { users, auditLogs } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { setSessionCookie } from "@/lib/auth/session";
+import { accountVersion,setSessionCookie } from "@/lib/auth/session";
 import { UserRole } from "@/lib/auth/rbac";
 import crypto from "crypto";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       userId: user.id,
       email: user.email,
       name: user.name,
-      role: user.role as UserRole,
+      role: user.role as UserRole,version:accountVersion(user.passwordHash),
     });
 
     // Record Audit Log

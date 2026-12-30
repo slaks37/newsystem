@@ -34,6 +34,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
   const pathname = usePathname();
 
   const navItems = [
+    ...(user.role==="SUPERADMIN"?[{name:"Akun Admin",href:"/admin/account",icon:ShieldCheck},{name:"Konten Website",href:"/admin/catalog?tab=pages",icon:FileText}]:[]),
     {name:"Agen, OPC & Profesi",href:"/admin/catalog",icon:Sparkles},
     {name:"Pencarian & Token AI",href:"/admin/catalog?tab=ai",icon:Sliders},
     { name: "Ikhtisar (Overview)", href: "/admin", icon: LayoutDashboard },

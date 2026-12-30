@@ -1,3 +1,6 @@
+import { createHmac } from "node:crypto";
+import { getDatabase, schema } from "@/lib/db";
+import { eq } from "drizzle-orm";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { UserRole } from "./rbac";
@@ -61,12 +64,31 @@ export async function verifySessionToken(
   }
 }
 
+export function accountVersion(hash: string) {
+  return createHmac("sha256", signingKey(true))
+    .update("admin-session:" + hash)
+    .digest("hex");
+}
 export async function getCurrentUser(): Promise<SessionPayload | null> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
     if (!token) return null;
-    return await verifySessionToken(token);
+    const session = await verifySessionToken(token);
+    if (!session || session.role === "CUSTOMER") return session;
+    const [u] = await getDatabase()
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.id, session.userId));
+    if (!u?.active || u.role !== session.role || u.email !== session.email)
+      return null;
+    if (
+      session.version
+        ? session.version !== accountVersion(u.passwordHash)
+        : u.updatedAt.getTime() !== u.createdAt.getTime()
+    )
+      return null;
+    return session;
   } catch {
     return null;
   }

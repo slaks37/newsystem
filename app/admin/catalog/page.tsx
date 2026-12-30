@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth/session";
-import { rows, pageCopy, type Entry } from "@/lib/cms/store";
+import { rows, pageLabels, pageCopy, type Entry } from "@/lib/cms/store";
 import { status, endpoints } from "@/lib/cms/provider";
 import { roles } from "@/lib/data/agents";
 import { save } from "./actions";
@@ -249,25 +249,41 @@ async function Pages() {
     <form action={save} className="studio-panel">
       <input type="hidden" name="tab" value="pages" />
       <h2>Konten halaman</h2>
-      {Object.entries(copy).map(([k, v], i) => (
-        <Field
-          key={k}
-          name={k}
-          value={v}
-          label={
-            [
-              "Judul beranda",
-              "Aksen judul",
-              "Pengantar",
-              "Katalog",
-              "OPC",
-              "Profesi",
-              "Blog",
-              "Pengantar blog",
-            ][i]
-          }
-          lines={v.length > 80 ? 3 : 0}
-        />
+      {[
+        "Beranda dan tombol",
+        "Panduan dan contoh",
+        "FAQ",
+        "Judul dan pengantar halaman",
+        "SEO",
+      ].map((label, i) => (
+        <details key={label} className="my-5">
+          <summary className="cursor-pointer font-bold">{label}</summary>
+          {Object.entries(copy)
+            .filter(
+              ([k]) =>
+                i ===
+                (/^(question|answer|faq|find)/.test(k)
+                  ? 2
+                  : /^(step|how|demo|tryAgent)/.test(k)
+                    ? 1
+                    : /^home/.test(k)
+                      ? 4
+                      : /^(jobs|jobIntro|opc|blog|library|catalogIntro|search)/.test(
+                            k,
+                          )
+                        ? 3
+                        : 0),
+            )
+            .map(([k, v]) => (
+              <Field
+                key={k}
+                name={k}
+                value={v}
+                label={pageLabels[k]}
+                lines={v.length > 70 ? 3 : 0}
+              />
+            ))}
+        </details>
       ))}
       <button>Simpan halaman</button>
     </form>

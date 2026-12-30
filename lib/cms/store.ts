@@ -78,6 +78,53 @@ export const jobIndex = cache(async (search = false) => {
   });
 });
 export const defaults = {
+  ...{
+    question0: "How do these agents ask follow-up questions?",
+    answer0:
+      "NewSystem guides you through a short interview. Your answers determine which questions come next. Paste the resulting instructions into your AI app to continue the conversation, check assumptions and revise the draft.",
+    question1: "Which AI apps can I use?",
+    answer1:
+      "Paste the text into a chat in ChatGPT, Claude, Gemini, Perplexity or another assistant that accepts text. Results and available tools depend on your app and plan.",
+    question2: "Is the toolkit free?",
+    answer2:
+      "You can browse, customize, copy and download these templates without an account. Your AI provider may charge for its own services.",
+    question3: "Can these agents run on a schedule?",
+    answer3:
+      "NewSystem prepares the instructions. They run when you submit them in your AI app. Scheduling, file access and external actions require separate setup and permissions in that app.",
+    homeTitle: "AI Agents Toolkit for Two-Way Conversations | NewSystem",
+    homeDescription:
+      "Explore conversational AI agents for HR, operations, marketing and solo founders. Answer a few questions and continue in ChatGPT, Claude or Gemini.",
+    explore: "Explore AI agents",
+    how: "How it works",
+    perk1: "Free to use",
+    perk2: "No sign-up required",
+    featuredTitle: "Featured AI agents",
+    all: "View all agents",
+    faqTitle: "Common questions",
+    find: "Find an agent",
+    tryAgent: "Try this agent",
+    demoQ: "Would you like an action list or a recap of the decisions?",
+    demoA: "An action list for the team.",
+    step00: "Pick a job",
+    step01:
+      "Choose an agent for the work in front of you, like turning meeting notes into a follow-up.",
+    step10: "Answer one question at a time",
+    step11:
+      "Tell the agent what you need. Your priorities shape the next question. You can always go back and refine an answer.",
+    step20: "Run it in your AI app",
+    step21:
+      "Paste the agent into your chat. It checks what’s missing, confirms the plan with you and asks how to improve the result.",
+    demoFollow:
+      "Jo owns the menu update. Who should confirm printing costs, or should I leave that open?",
+    searchTitle: "Ask the catalog",
+    searchIntro:
+      "Search agents, professions and articles in English or Indonesian. Ask for a task, a job title or a count.",
+    opcIntro: "You set the goal and approve the work.",
+    jobIntro:
+      "Each guide pairs your role with questions about the work you do. Try an English job title or an Indonesian keyword.",
+    catalogIntro:
+      "Choose a task, answer a few questions and take your personalized agent into your AI chat.",
+  },
   headline: "Your AI team,",
   accent: "ready to work.",
   intro:
@@ -96,3 +143,47 @@ export const pageCopy = cache(async (): Promise<typeof defaults> => {
   );
   return { ...defaults, ...row?.value };
 });
+
+export const pageLabels: Record<string, string> = {
+  question0: "FAQ · Pertanyaan 1",
+  answer0: "FAQ · Jawaban 1",
+  question1: "FAQ · Pertanyaan 2",
+  answer1: "FAQ · Jawaban 2",
+  question2: "FAQ · Pertanyaan 3",
+  answer2: "FAQ · Jawaban 3",
+  question3: "FAQ · Pertanyaan 4",
+  answer3: "FAQ · Jawaban 4",
+  homeTitle: "SEO · Judul beranda",
+  homeDescription: "SEO · Deskripsi beranda",
+  explore: "Tombol utama",
+  how: "Panduan",
+  perk1: "Manfaat 1",
+  perk2: "Manfaat 2",
+  featuredTitle: "Judul unggulan",
+  all: "Tautan katalog",
+  faqTitle: "Judul FAQ",
+  find: "Tautan FAQ",
+  tryAgent: "Tombol contoh",
+  demoQ: "Contoh · Pertanyaan",
+  demoA: "Contoh · Jawaban",
+  step00: "Langkah 1 · Judul",
+  step01: "Langkah 1 · Isi",
+  step10: "Langkah 2 · Judul",
+  step11: "Langkah 2 · Isi",
+  step20: "Langkah 3 · Judul",
+  step21: "Langkah 3 · Isi",
+  demoFollow: "Contoh · Tindak lanjut",
+  searchTitle: "Pencarian · Judul",
+  searchIntro: "Pencarian · Pengantar",
+  opcIntro: "OPC · Pengantar",
+  jobIntro: "Profesi · Pengantar",
+  catalogIntro: "Katalog · Pengantar",
+  headline: "Judul beranda",
+  accent: "Aksen judul",
+  intro: "Pengantar beranda",
+  library: "Katalog",
+  opc: "OPC",
+  jobs: "Profesi",
+  blog: "Blog",
+  blogIntro: "Pengantar blog",
+};

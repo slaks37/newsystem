@@ -16,7 +16,7 @@ export default async function OPC() {
       <h1>{copy.opc}</h1>
       <p>
         Choose from {agents.length} AI skills for your one-person company (OPC).
-        You set the goal and approve the work. Both tracks share{" "}
+        {copy.opcIntro} Both tracks share{" "}
         {agents.filter((a) => !a.opc?.track).length} skills. Specialist skills
         are marked (A) or (B).
       </p>

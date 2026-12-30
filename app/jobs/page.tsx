@@ -27,8 +27,7 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
       <h1>{copy.jobs}</h1>
       <p>
         Find your role among {jobs.length.toLocaleString("en-US")} occupations
-        in 23 job families. Each guide pairs your role with questions about the
-        work you do. Try an English job title or an Indonesian keyword.
+        in 23 job families. {copy.jobIntro}
       </p>
       <form action="/jobs" className="ns-filter ns-jobform" key={q + family}>
         <label>

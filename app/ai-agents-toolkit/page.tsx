@@ -37,8 +37,7 @@ export default async function Toolkit() {
       />
       <h1>{copy.library}</h1>
       <p>
-        Explore {agents.length} conversational agents. Choose a task, answer a
-        few questions and take your personalized agent into your AI chat.
+        Explore {agents.length} conversational agents. {copy.catalogIntro}
       </p>
       <div className="ns-doors">
         <Link prefetch={false} href="/jobs">

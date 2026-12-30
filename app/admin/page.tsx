@@ -54,6 +54,7 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="space-y-8">
+      {user.role==="SUPERADMIN"&&<nav className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[["Akun admin","Email dan password","/admin/account"],["Konten website","Beranda, SEO dan FAQ","/admin/catalog?tab=pages"],["Katalog agen","Agen, profesi dan OPC","/admin/catalog"],["Pengaturan AI","Token, model dan kuota","/admin/catalog?tab=ai"],["Blog","Artikel dan publikasi","/admin/posts"],["Text to SQL","Cari konten terbit","/admin/catalog?tab=search"],["Pengaturan situs","Identitas dan kontak","/admin/settings"],["Aktivitas","Riwayat perubahan","/admin/audit-logs"]].map(([name,info,url])=><Link key={name} href={url} className="bg-white rounded-xl border border-slate-200 hover:border-blue-500 p-4"><strong className="text-blue-700">{name} ↗</strong><span className="block text-sm text-slate-500">{info}</span></Link>)}</nav>}
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
