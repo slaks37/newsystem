@@ -85,3 +85,26 @@ test("profession links and downloads without JS", async ({ browser }) => {
   await expect(page.getByText("Download", { exact: true })).toBeVisible();
   await context.close();
 });
+
+test("the first reply waits for the interview to become interactive", async ({
+  page,
+}) => {
+  let resume!: () => void;
+  const blocked = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await blocked;
+    await route.continue();
+  });
+  try {
+    await page.goto("/jobs/41-2011.00", { waitUntil: "commit" });
+    await expect(page.locator("textarea")).toBeDisabled();
+  } finally {
+    resume();
+  }
+  await page.locator("textarea").fill("Toko buku");
+  await expect(
+    page.getByRole("button", { name: "Send", exact: true }),
+  ).toBeEnabled();
+});

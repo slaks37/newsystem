@@ -267,6 +267,9 @@ export function Library({
 export function Editor({ agent: a }: { agent: Agent }) {
   const [history, setHistory] = useState<Reply[]>([]);
   const [draft, setDraft] = useState("");
+  // A fast input before hydration can leave the DOM ahead of the interview state.
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
   const [language, setLanguage] = useState("Match my language");
   const [ready, setReady] = useState(false);
   const active = nextTurn(a, history);
@@ -300,7 +303,7 @@ export function Editor({ agent: a }: { agent: Agent }) {
   }
   return (
     <section className="ns-editor" aria-label="Agent setup">
-      <div className="ns-interactive">
+      <fieldset className="ns-interactive" disabled={!interactive}>
         <div className="ns-dialog-header">
           <h2>
             {ready
@@ -488,7 +491,7 @@ export function Editor({ agent: a }: { agent: Agent }) {
             </>
           )}
         </div>
-      </div>
+      </fieldset>
       <div className={ready ? "ns-package" : "ns-package ns-fallback"}>
         <div className="ns-buttons">
           <CopyButton text={text} />
