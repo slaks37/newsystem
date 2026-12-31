@@ -86,15 +86,13 @@ export function Memory({ locale = "id" }: { locale?: Locale }) {
   }
 
   return (
-    <details className="ns-memory">
+    <details id="memory" className="ns-memory">
       <summary>
-        {isId
-          ? "Konteks & Memori Bisnis OPC (Tersimpan di Browser)"
-          : "Business context & memory"}
+        {isId ? "Profil bisnis saya" : "Business context & memory"}
       </summary>
       <p>
         {isId
-          ? "Simpan satu profil bisnis singkat untuk dipakai ulang di seluruh 8 divisi OPC pada browser ini. Jangan masukkan data rahasia/password, dan centang saat ingin menyertakannya ke dalam prompt."
+          ? "Simpan di browser ini untuk digunakan di delapan divisi. Centang di dalam agen untuk menyertakannya. Hindari informasi rahasia."
           : "Keep one brief for all eight divisions on this browser. Save only what you want to reuse, leave out sensitive information and choose whether to include it in each prompt."}
       </p>
       <form
@@ -173,7 +171,7 @@ export function ContextChoice({
               onChange={(e) => onChange(e.target.checked ? context : "")}
             />{" "}
             {isId
-              ? "Sertakan memori konteks bisnis OPC yang tersimpan"
+              ? "Gunakan profil bisnis saya"
               : "Include saved business context"}
           </label>
           <details>
@@ -184,10 +182,8 @@ export function ContextChoice({
           </details>
         </>
       ) : (
-        <Link href="/opc">
-          {isId
-            ? "Atur konteks bisnis OPC opsional ↗"
-            : "Set up optional business context ↗"}
+        <Link target="_blank" rel="noopener" href="/opc#memory">
+          {isId ? "Atur profil bisnis ↗" : "Set up optional business context ↗"}
         </Link>
       )}
     </div>

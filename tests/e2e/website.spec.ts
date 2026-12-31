@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "ns_locale", value: "en", url: baseURL! }]);
+});
 
 test.describe("NewSystem Corporate Website E2E Journeys", () => {
   test("Homepage introduces the toolkit and links directly to featured agents", async ({
@@ -9,7 +12,8 @@ test.describe("NewSystem Corporate Website E2E Journeys", () => {
     await expect(page.locator("h1")).toContainText("Your AI team");
     await expect(page.locator("#featured article")).toHaveCount(4);
     await page.getByRole("link", { name: "Explore AI agents" }).click();
-    await expect(page.locator(".ns-card")).toHaveCount(100);
+    await expect(page.locator(".ns-card")).toHaveCount(12);
+    await expect(page.locator(".wk-tools h2")).toContainText("100");
   });
 
   test("Platform architecture page renders multi-plant & security models", async ({
@@ -46,9 +50,7 @@ test.describe("NewSystem Corporate Website E2E Journeys", () => {
     page,
   }) => {
     await page.goto("/blog");
-    await expect(page.locator("h1")).toContainText(
-      "Panduan AI dan Operasional Bisnis",
-    );
+    await expect(page.locator("h1")).toContainText("Panduan AI untuk kerja");
 
     // Check that at least one article card is rendered
     const articles = page.locator("article");

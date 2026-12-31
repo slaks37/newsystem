@@ -13,6 +13,7 @@ export type Agent = {
   workflow: string;
   result: string;
   opc?: { division: string; track?: "A" | "B" };
+  goals?: Partial<Record<"id"|"en",[string,string,string]>>;
   attribution?: string;
   practiceSkills?: string[];
 };

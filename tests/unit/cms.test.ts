@@ -43,6 +43,14 @@ it("executes parameterized natural-language searches over published content", as
     const found = await runSearch(parseQuery(question));
     expect(found.total).toBe(count);
   }
+  const page1 = await runSearch(parseQuery("agen AI"));
+  const page2 = await runSearch(page1.plan, 2);
+  expect(page1.hits.length).toBe(12);
+  expect(page2.hits.length).toBe(12);
+  expect(
+    new Set([...page1.hits, ...page2.hits].map((hit) => hit.url)).size,
+  ).toBe(24);
+  expect(page2.total).toBe(100);
   expect(planSchema.safeParse({ sql: "any SQL" }).success).toBe(false);
   const sentinel = "user's search";
   const result = new PgDialect().sqlToQuery(

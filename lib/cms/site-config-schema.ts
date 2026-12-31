@@ -113,7 +113,7 @@ export const DEFAULT_EN_COPY = {
   how: "How it works",
   perk1: "Free to use",
   perk2: "No sign-up required",
-  featuredTitle: "Featured AI agents",
+  featuredTitle: "Start with an everyday task",
   all: "View all agents",
   faqTitle: "Common questions",
   find: "Find an agent",
@@ -134,21 +134,21 @@ export const DEFAULT_EN_COPY = {
   searchTitle: "Ask the catalog",
   searchIntro:
     "Search agents, professions and articles in English or Indonesian. Ask for a task, a job title or a count.",
-  opcIntro: "You set the goal and approve the work.",
+  opcIntro: "Choose a task for your solo business, from testing an idea to reviewing cash flow.",
   jobIntro:
-    "Each guide pairs your role with questions about the work you do. Try an English job title or an Indonesian keyword.",
+    "Find a role in English or Indonesian, then practice a skill or prepare a work document.",
   catalogIntro:
-    "Choose a task, answer a few questions and take your personalized agent into your AI chat.",
+    "Choose a task and build a prompt that fits your experience.",
   headline: "Your AI team,",
   accent: "ready to work.",
   intro:
-    "Choose an agent for your task. Answer a few questions, then continue the conversation in ChatGPT, Claude, or Gemini.",
+    "Turn meeting notes into a plan, prepare a new hire’s first week or test a business idea. Build a prompt for your own AI app.",
   library: "AI Agent Library",
   opc: "One founder, eight divisions",
   jobs: "AI agents by profession",
-  blog: "Panduan AI dan Operasional Bisnis",
+  blog: "Panduan AI untuk kerja",
   blogIntro:
-    "Coba satu cara kerja baru. Lihat contoh percakapan, jalankan agennya, lalu bawa hasilnya ke aplikasi AI pilihanmu.",
+    "Pelajari satu tugas lewat contoh nyata, lalu coba sendiri dengan agen yang sesuai.",
 };
 
 export type PageCopyFields = typeof DEFAULT_EN_COPY;
@@ -214,12 +214,12 @@ export const DEFAULT_ID_COPY: PageCopyFields = {
   headline: "Tim AI Anda,",
   accent: "siap bekerja.",
   intro:
-    "Pilih agen sesuai tugas Anda. Jawab beberapa pertanyaan singkat, lalu lanjutkan percakapan di ChatGPT, Claude, atau Gemini.",
+    "Dari merapikan notulen hingga menguji ide bisnis, buat prompt sesuai pekerjaan Anda dan gunakan di aplikasi AI pilihan Anda.",
   explore: "Jelajahi agen AI",
   how: "Cara kerjanya",
   perk1: "Gratis digunakan",
   perk2: "Tanpa perlu daftar",
-  featuredTitle: "Agen AI unggulan",
+  featuredTitle: "Mulai dari tugas sehari-hari",
   all: "Lihat semua agen",
   faqTitle: "Pertanyaan umum",
   find: "Temukan agen",
@@ -227,16 +227,16 @@ export const DEFAULT_ID_COPY: PageCopyFields = {
   demoQ: "Apakah Anda ingin daftar tindakan atau ringkasan keputusan rapat?",
   demoA: "Daftar tindakan untuk tim.",
   demoFollow:
-    "Jo menangani pembaruan menu. Siapa yang perlu mengonfirmasi biaya cetak, atau sebaiknya dibiarkan terbuka dulu?",
-  step00: "Pilih pekerjaan",
+    "Budi menangani pembaruan menu. Siapa yang perlu mengonfirmasi biaya cetak, atau sebaiknya dibiarkan terbuka dulu?",
+  step00: "Temukan tugas Anda",
   step01:
-    "Pilih agen untuk pekerjaan di depan Anda, seperti mengubah catatan rapat menjadi tindak lanjut.",
-  step10: "Jawab satu pertanyaan dalam satu waktu",
+    "Cari pekerjaan yang ingin Anda selesaikan, misalnya menyusun tindak lanjut rapat.",
+  step10: "Ceritakan situasinya",
   step11:
-    "Sampaikan apa yang Anda butuhkan. Prioritas Anda menentukan pertanyaan berikutnya, dan Anda bisa mengubah jawaban kapan saja.",
-  step20: "Jalankan di aplikasi AI Anda",
+    "Jawab pertanyaan agen, pilih fokus, lalu tentukan tingkat bantuan dari dasar hingga ahli.",
+  step20: "Lanjutkan di aplikasi AI",
   step21:
-    "Tempel instruksi agen ke obrolan AI Anda. Agen akan memeriksa detail yang kurang, menyepakati rencana, lalu membantu menyempurnakan hasil.",
+    "Salin prompt dan tempel di aplikasi AI. Agen akan memastikan detail yang kurang sebelum membuat draf.",
   question0: "Bagaimana agen ini mengajukan pertanyaan lanjutan?",
   answer0:
     "NewSystem memandu Anda lewat wawancara singkat. Jawaban Anda menentukan pertanyaan berikutnya. Tempel instruksi hasilnya ke aplikasi AI pilihan untuk melanjutkan percakapan dan merevisi draf.",
@@ -254,18 +254,18 @@ export const DEFAULT_ID_COPY: PageCopyFields = {
     "Jelajahi agen AI percakapan untuk HR, operasional, pemasaran, dan pendiri solo. Jawab beberapa pertanyaan lalu lanjutkan di ChatGPT, Claude, atau Gemini.",
   library: "Pustaka Agen AI",
   catalogIntro:
-    "Pilih tugas, jawab beberapa pertanyaan, dan bawa agen yang sudah dipersonalisasi ke obrolan AI Anda.",
+    "Pilih tugas dan sesuaikan bantuan AI dengan pengalaman Anda.",
   opc: "Satu pendiri, delapan divisi",
-  opcIntro: "Anda menetapkan tujuan dan menyetujui hasilnya.",
+  opcIntro: "Dari menguji ide hingga meninjau kas, pilih tugas yang ingin Anda kerjakan.",
   jobs: "Agen AI berdasarkan profesi",
   jobIntro:
-    "Setiap panduan memasangkan peran Anda dengan pertanyaan seputar pekerjaan harian. Coba cari dengan nama jabatan bahasa Indonesia atau Inggris.",
+    "Cari jabatan dalam bahasa Indonesia atau Inggris, lalu coba latihan sesuai pekerjaan Anda.",
   searchTitle: "Tanya katalog",
   searchIntro:
     "Cari agen, profesi, dan artikel dalam bahasa Indonesia atau Inggris. Tanyakan jenis tugas, nama profesi, atau jumlah agen.",
-  blog: "Panduan AI dan Operasional Bisnis",
+  blog: "Panduan AI untuk kerja",
   blogIntro:
-    "Coba satu cara kerja baru. Lihat contoh percakapan, jalankan agennya, lalu bawa hasilnya ke aplikasi AI pilihanmu.",
+    "Pelajari satu tugas lewat contoh nyata, lalu coba sendiri dengan agen yang sesuai.",
 };
 
 export const DEFAULT_SEO_PAGES: Record<string, PageSeoConfig> = {
@@ -382,7 +382,7 @@ export const DEFAULT_SEO_PAGES: Record<string, PageSeoConfig> = {
     label: "Blog & Panduan (/blog)",
     title: {
       en: "AI & Business Operations Guides",
-      id: "Panduan AI dan Operasional Bisnis",
+      id: "Panduan AI untuk kerja",
     },
     description: {
       en: "Practical guides on using AI agents for HR, operations, solo founders, and everyday business workflows.",
@@ -604,7 +604,7 @@ export const DEFAULT_WEBSITE_CONFIG: WebsiteConfig = {
   footer: {
     tagline: {
       en: "Practical AI tools for everyday work.",
-      id: "Perangkat AI praktis untuk pekerjaan sehari-hari.",
+      id: "Panduan dan agen AI untuk pekerjaan sehari-hari.",
     },
     showContactInfo: false,
     contactEmail: "stefen@newsystem.space",

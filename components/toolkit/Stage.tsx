@@ -70,21 +70,26 @@ export function Stage({
       ty = (e.clientY / innerHeight) * 2 - 1;
     };
     const size = new ResizeObserver(resize);
+    let loading = false;
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      resume();
+      if (visible && !view) void init();
+      else resume();
     });
     const init = async () => {
-      if (reduce.matches || removed) return;
+      if (loading || !visible || reduce.matches || removed) return;
+      loading = true;
       try {
         const { robot } = await import("./robot");
-        if (removed || reduce.matches) return;
+        if (removed || reduce.matches || !visible) return;
         view = robot(canvas, variant);
         resize();
         size.observe(canvas);
-        observer.observe(canvas);
+        resume();
       } catch {
         hide();
+      } finally {
+        loading = false;
       }
     };
     const motion = () => (view ? resume() : void init());
@@ -96,7 +101,7 @@ export function Stage({
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pointermove", track, { passive: true });
     reduce.addEventListener("change", motion);
-    void init();
+    observer.observe(canvas);
     return () => {
       removed = true;
       cancelAnimationFrame(frame);

@@ -14,6 +14,10 @@ import {
 export * from "./site-config-schema";
 
 export const getWebsiteConfig = cache(async (): Promise<WebsiteConfig> => {
+  // Next build workers must not race to initialize one embedded database.
+  // Public pages resolve CMS settings and locale per request.
+  if (process.env.NEXT_PHASE === "phase-production-build")
+    return mergeWebsiteConfig(null);
   try {
     await ensureDatabaseInitialized();
     const db = getDatabase();
@@ -29,8 +33,7 @@ export const getWebsiteConfig = cache(async (): Promise<WebsiteConfig> => {
         sql`select value from ns_pages where id = 1 limit 1`,
       );
       const first = legacyResult.rows[0] as
-        | { value?: Partial<PageCopyFields> }
-        | undefined;
+        { value?: Partial<PageCopyFields> } | undefined;
       if (first?.value) legacyCopy = first.value;
     } catch {
       // ns_pages is optional

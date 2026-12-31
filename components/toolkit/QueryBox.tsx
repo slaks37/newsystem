@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { runSearch } from "@/lib/cms/search";
 import { ArrowUpRight, Search } from "lucide-react";
 import type { Locale } from "@/lib/i18n/locale";
@@ -23,20 +23,35 @@ export function QueryBox({
   const [error, fail] = useState(false);
   const [results, show] = useState<Results>();
 
-  async function submit(value: string) {
+  const source = useRef("");
+  const top = useRef<HTMLParagraphElement>(null);
+  async function submit(value: string, page?: number) {
     if (!value.trim() || busy) return;
-    set(value);
+    if (!page) {
+      set(value);
+      source.current = value;
+    }
     wait(true);
     fail(false);
-    show(undefined);
+    if (!page) show(undefined);
     try {
       const res = await fetch("/api/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ q: value, ai: useAI }),
+        body: JSON.stringify({
+          q: value,
+          ai: page ? false : useAI,
+          page,
+          previous: page ? results?.plan : undefined,
+        }),
       });
       if (!res.ok) throw Error();
-      show(await res.json());
+      const data = await res.json();
+      show(page ? { ...data, usedAI: results?.usedAI } : data);
+      if (page)
+        requestAnimationFrame(() =>
+          top.current?.scrollIntoView({ block: "start" }),
+        );
     } catch {
       fail(true);
     } finally {
@@ -68,7 +83,9 @@ export function QueryBox({
       >
         <div>
           <input
-            aria-label={isId ? "Pertanyaan pencarian katalog" : "Catalog question"}
+            aria-label={
+              isId ? "Pertanyaan pencarian katalog" : "Catalog question"
+            }
             value={q}
             onChange={(e) => set(e.target.value)}
             placeholder={
@@ -118,7 +135,7 @@ export function QueryBox({
       )}
       {results && (
         <>
-          <p role="status">
+          <p ref={top} role="status">
             {results.total} {isId ? "hasil" : "results"} ·{" "}
             {results.usedAI
               ? isId
@@ -127,11 +144,11 @@ export function QueryBox({
               : isId
                 ? "SQL berbasis aturan"
                 : "Rule-based SQL"}
-            {results.total > 40
-              ? isId
-                ? " · Menampilkan 40 hasil pertama"
-                : " · Showing the first 40"
-              : ""}
+            {results.total > 12 &&
+              " · " +
+                ((results.page - 1) * 12 + 1) +
+                "–" +
+                Math.min(results.page * 12, results.total)}
           </p>
           <details open={admin}>
             <summary>Text to SQL</summary>
@@ -152,6 +169,27 @@ export function QueryBox({
               <ArrowUpRight size={17} />
             </a>
           ))}
+          {results.total > 12 && (
+            <div className="wk-pager">
+              <button
+                type="button"
+                aria-label={isId ? "Sebelumnya" : "Previous"}
+                disabled={busy || results.page <= 1}
+                onClick={() => submit(source.current, results.page - 1)}
+              >
+                ←
+              </button>
+              {results.page} / {Math.ceil(results.total / 12)}
+              <button
+                type="button"
+                aria-label={isId ? "Berikutnya" : "Next"}
+                disabled={busy || results.page * 12 >= results.total}
+                onClick={() => submit(source.current, results.page + 1)}
+              >
+                →
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

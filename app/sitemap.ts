@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { readCatalog } from "@/lib/cms/store";
+import { readCatalog, jobIndex } from "@/lib/cms/store";
 import { getWebsiteConfig } from "@/lib/cms/site-config";
 import { MODULES_MAP } from "@/lib/data/modules";
 import { SOLUTIONS_MAP } from "@/lib/data/solutions";
@@ -13,9 +13,10 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [agents, config] = await Promise.all([
+  const [agents, config, professions] = await Promise.all([
     readCatalog(),
     getWebsiteConfig(),
+    jobIndex(),
   ]);
   const siteUrl = (
     process.env.NEXT_PUBLIC_SITE_URL || "https://newsystem.space"
@@ -37,8 +38,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/search", changeFrequency: "weekly", priority: 0.85 },
     { path: "/blog", changeFrequency: "daily", priority: 0.9 },
     { path: "/platforms", changeFrequency: "monthly", priority: 0.8 },
-    { path: "/guides/google-ai-studio", changeFrequency: "monthly", priority: 0.8 },
-    { path: "/guides/ai-agent-brief", changeFrequency: "monthly", priority: 0.8 },
+    {
+      path: "/guides/google-ai-studio",
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      path: "/guides/ai-agent-brief",
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
     { path: "/platform", changeFrequency: "weekly", priority: 0.85 },
     { path: "/copilot", changeFrequency: "weekly", priority: 0.8 },
     { path: "/modules", changeFrequency: "weekly", priority: 0.8 },
@@ -68,6 +77,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: a.opc ? 0.88 : 0.85,
   }));
 
+  if (!isNoIndex("/jobs"))
+    for (const job of professions)
+      agentRoutes.push({
+        url: siteUrl + "/jobs/" + job.code,
+        changeFrequency: "monthly",
+        priority: 0.65,
+      });
   const moduleRoutes: MetadataRoute.Sitemap = Object.keys(MODULES_MAP).map(
     (slug) => ({
       url: `${siteUrl}/modules/${slug}`,
@@ -137,6 +153,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
   } catch (err) {
     console.error("Error generating dynamic routes for sitemap:", err);
-    return [...staticRoutes, ...agentRoutes, ...moduleRoutes, ...solutionRoutes];
+    return [
+      ...staticRoutes,
+      ...agentRoutes,
+      ...moduleRoutes,
+      ...solutionRoutes,
+    ];
   }
 }

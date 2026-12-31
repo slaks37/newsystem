@@ -113,7 +113,7 @@ export type Hit = {
   category: string;
   total: number;
 };
-export function compile(plan: Plan) {
+export function compile(plan: Plan, page = 1) {
   const filters = [sql`true`];
   if (plan.kind !== "all") filters.push(sql`kind=${plan.kind}`);
   if (plan.category) filters.push(sql`category=${plan.category}`);
@@ -136,11 +136,11 @@ export function compile(plan: Plan) {
       )})`,
     );
   }
-  return sql`select title,url,kind,category,count(*) over()::int as total from ns_public_search where ${sql.join(filters, sql` and `)} order by kind,title limit 40`;
+  return sql`select title,url,kind,category,count(*) over()::int as total from ns_public_search where ${sql.join(filters, sql` and `)} order by kind,title,url limit 12 offset ${(page - 1) * 12}`;
 }
-export async function runSearch(plan: Plan) {
-  const query = compile(plan);
+export async function runSearch(plan: Plan, page = 1) {
+  const query = compile(plan, page);
   const hits = await rows<Hit>(query);
   const { sql: text, params } = new PgDialect().sqlToQuery(query);
-  return { hits, total: hits[0]?.total || 0, query: text, params, plan };
+  return { hits, total: hits[0]?.total || 0, query: text, params, plan, page };
 }

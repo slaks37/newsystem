@@ -1,3 +1,4 @@
+import { outcomesFor } from "@/lib/data/assignments";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "drizzle-orm";
@@ -128,6 +129,33 @@ async function Detail({ slug }: { slug: string }) {
         lines={5}
         value={a?.workflow}
       />
+      <details className="studio-goals">
+        <summary>Sasaran per tingkat bantuan</summary>
+        <p>
+          Sesuaikan instruksi dan hasil yang ingin dicapai. Kosongkan untuk
+          memakai sasaran bawaan. Maksimal 420 karakter per kolom.
+        </p>
+        {["Dasar", "Menengah", "Ahli"].map((level, i) => (
+          <div className="studio-two" key={level}>
+            {(["id", "en"] as const).map((locale) => (
+              <label key={locale}>
+                {level} · {locale.toUpperCase()}
+                <textarea
+                  name={"goal-" + locale + "-" + i}
+                  maxLength={420}
+                  rows={3}
+                  defaultValue={a?.goals?.[locale]?.[i]}
+                  placeholder={
+                    a
+                      ? outcomesFor({ ...a, goals: undefined }, locale)[i]
+                      : "Gunakan bawaan"
+                  }
+                />
+              </label>
+            ))}
+          </div>
+        ))}
+      </details>
       <Field
         name="example"
         label="Contoh jawaban"

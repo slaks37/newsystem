@@ -187,3 +187,24 @@ export const pageLabels: Record<string, string> = {
   blog: "Blog",
   blogIntro: "Pengantar blog",
 };
+export const relatedAgents = cache(async (slug: string, category: string) => {
+  if (!configured())
+    return catalog
+      .filter((a) => a.slug !== slug && a.category === category)
+      .slice(0, 3);
+  return (
+    await rows<{ data: Agent }>(
+      sql`select data from ns_catalog where kind='agent' and published and slug<>${slug} and data->>'category'=${category} order by featured desc,position,slug limit 3`,
+    )
+  ).map((row) => row.data);
+});
+
+export const soloCount = cache(async () =>
+  configured()
+    ? (
+        await rows<{ n: number }>(
+          sql`select count(*)::int as n from ns_catalog where kind='agent' and published and data->>'opc' is not null`,
+        )
+      )[0].n
+    : catalog.filter((a) => a.opc).length,
+);

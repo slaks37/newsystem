@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import "./toolkit.css";
+import "./work.css";
 import { SiteShell } from "@/components/marketing/SiteShell";
 import { getWebsiteConfig } from "@/lib/cms/site-config";
 import { getRequestLocaleContext } from "@/lib/i18n/server";
@@ -56,7 +57,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const config = await getWebsiteConfig();
-  const { locale, countryCode } = await getRequestLocaleContext(config.language);
+  const { locale, countryCode } = await getRequestLocaleContext(
+    config.language,
+  );
   const siteName = config.branding.siteName || "NewSystem";
   const logoAbs = config.branding.logoUrl.startsWith("http")
     ? config.branding.logoUrl
@@ -95,7 +98,7 @@ export default async function RootLayout({
         <noscript>
           <style>
             {
-              ".ns-filter:not(.ns-jobform),.ns-memory,.ns-save,.ns-interactive,.ns button.ns-btn:not(.ns-submit){display:none!important}.ns-package.ns-fallback{display:block}"
+              ".ns-filter:not(.ns-jobform),.ns-memory,.ns-save,.ns-interactive,.ns button.ns-btn:not(.ns-submit){display:none!important}.wk-side{display:block!important}.wk-side nav{display:flex;overflow:auto}.wk-side nav a{flex-shrink:0}.wk-actions{display:flex!important}.wk-studio{display:block!important}"
             }
           </style>
         </noscript>

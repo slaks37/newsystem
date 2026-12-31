@@ -105,7 +105,7 @@ export function SiteShell({
   const renderNavLinks = (closeOnClick = false) =>
     visibleNavItems.map((item) => {
       const label = pickText(item.label, locale);
-      const isCurrent = path === item.href;
+      const isCurrent = path === item.href || (item.href!=="/" && path.startsWith(item.href+"/"));
       if (item.external) {
         return (
           <a

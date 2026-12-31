@@ -15,6 +15,7 @@ assert.equal(new Set(urls).size, urls.length, "Duplicate sitemap URLs");
 const checked = [];
 for (const url of urls) {
   const path = new URL(url).pathname;
+  if (process.env.SEO_SAMPLE_JOBS && /^\/jobs\/\d/.test(path) && !["/jobs/41-2011.00","/jobs/11-1011.00","/jobs/43-5071.00"].includes(path)) continue;
   const { status, html } = await fetchPage(path);
   assert.equal(status, 200, `${path} must return 200`);
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `${path} needs one H1 in initial HTML`);
@@ -39,7 +40,14 @@ assert.ok(rss.html.includes("<rss"));
 const search = await fetchPage("/blog?q=zz-no-matching-article-zz");
 assert.equal(search.status, 200);
 assert.ok(/name="robots"[^>]*content="noindex, follow"/.test(search.html));
-assert.ok(search.html.includes("Tidak ada artikel"));
+assert.ok(/Tidak ada artikel|No matching articles/.test(search.html));
 const paginated = await fetchPage("/blog?page=2");
 assert.ok(paginated.html.includes('rel="canonical" href="https://newsystem.space/blog?page=2"'));
+for(const path of ["/jobs","/opc","/ai-agents-toolkit"]){
+ const second=await fetchPage(path+"?page=2")
+ assert.equal(second.status,200)
+ assert.ok(second.html.includes('rel="canonical" href="'+canonicalOrigin+path+'?page=2"'),path+" page 2 canonical")
+ const filtered=await fetchPage(path+"?q=sample")
+ assert.match(filtered.html,/name="robots"[^>]*content="noindex, follow"/)
+}
 console.log(JSON.stringify({ result: "PASS", checkedPages: checked.length, blogArticles: checked.filter(p => /^\/blog\/[^/]+$/.test(p)).length, checks: ["HTTP 200", "single H1 in raw HTML", "one self canonical", "indexable robots", "descriptions", "BlogPosting JSON-LD", "sitemap unique", "RSS", "search noindex", "pagination canonical"], pages: checked }, null, 2));

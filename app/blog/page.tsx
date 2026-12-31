@@ -5,10 +5,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { ArrowRight, Search } from "lucide-react";
 import { Cards, Artwork } from "./Cards";
-import {
-  getWebsiteConfig,
-  getLocalizedPageCopy,
-} from "@/lib/cms/site-config";
+import { getWebsiteConfig, getLocalizedPageCopy } from "@/lib/cms/site-config";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 import { getAllCategories, getPublishedPosts } from "@/lib/data/blog-service";
@@ -131,18 +128,24 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
             {c.name}
           </Link>
         ))}
-        <details>
-          <summary>{isId ? "Topik lainnya" : "More topics"}</summary>
-          {allCategories.slice(4).map((c) => (
-            <Link key={c.slug} href={"/blog?cat=" + c.slug}>
-              {c.name}
-            </Link>
-          ))}
-        </details>
+        {allCategories.length > 4 && (
+          <details>
+            <summary>{isId ? "Topik lainnya" : "More topics"}</summary>
+            {allCategories.slice(4).map((c) => (
+              <Link key={c.slug} href={"/blog?cat=" + c.slug}>
+                {c.name}
+              </Link>
+            ))}
+          </details>
+        )}
       </nav>
       {featuredArticle && (
         <article>
-          <Link className="journal-hero" href={"/blog/" + featuredArticle.slug}>
+          <Link
+            prefetch={false}
+            className="journal-hero"
+            href={"/blog/" + featuredArticle.slug}
+          >
             <div>
               <strong>
                 {featuredArticle.categoryName} ·{" "}

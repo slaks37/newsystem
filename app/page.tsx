@@ -1,3 +1,5 @@
+import { Explore } from "@/components/toolkit/Directory";
+import { cardFor } from "@/lib/data/catalog";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -6,11 +8,8 @@ import {
   Plus,
   Check,
 } from "lucide-react";
-import { readFeatured, readEntry } from "@/lib/cms/store";
-import {
-  getWebsiteConfig,
-  getLocalizedPageCopy,
-} from "@/lib/cms/site-config";
+import { readFeatured, readEntry, jobCount, soloCount } from "@/lib/cms/store";
+import { getWebsiteConfig, getLocalizedPageCopy } from "@/lib/cms/site-config";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { resolvePageMetadata, toolkit } from "@/lib/data/toolkit-seo";
 import { localizeAgent } from "@/lib/data/agents-id";
@@ -31,10 +30,12 @@ export async function generateMetadata() {
 }
 
 export default async function Home() {
-  const [featured, meeting, config] = await Promise.all([
+  const [featured, meeting, config, jobs, skills] = await Promise.all([
     readFeatured(),
     readEntry("meeting-assistant", "agent"),
     getWebsiteConfig(),
+    jobCount(),
+    soloCount(),
   ]);
   const locale = await getRequestLocale(config.language);
   const copy = getLocalizedPageCopy(config, locale);
@@ -126,8 +127,14 @@ export default async function Home() {
             {copy.all} <ArrowRight size={17} />
           </Link>
         </div>
-        <Library mode="featured" items={featured} locale={locale} />
+        <Library
+          items={featured.map((a) => cardFor(a, locale))}
+          locale={locale}
+        />
       </section>
+      <div className="ns-wrap">
+        <Explore locale={locale} jobs={jobs} skills={skills} />
+      </div>
       <section className="ns-how" id="how-it-works">
         <div className="ns-wrap">
           <div>
@@ -147,31 +154,32 @@ export default async function Home() {
               </li>
             </ol>
           </div>
-          {meeting && (() => {
-            const localMeeting = localizeAgent(meeting, locale);
-            return (
-              <article>
-                <span className="ns-role">
-                  {localMeeting.name} · {isId ? "Contoh" : "Example"}
-                </span>
-                <h3>{isId ? "Catatan Anda" : "Your notes"}</h3>
-                <p>{localMeeting.example}</p>
-                <h3>{localMeeting.name}</h3>
-                <p>{copy.demoQ}</p>
-                <h3>{isId ? "Anda" : "You"}</h3>
-                <p>{copy.demoA}</p>
-                <h3>{localMeeting.name}</h3>
-                <p>{copy.demoFollow}</p>
-                <Link
-                  prefetch={false}
-                  className="ns-link"
-                  href={toolkit + "/meeting-assistant"}
-                >
-                  {copy.tryAgent} <ArrowUpRight size={17} />
-                </Link>
-              </article>
-            );
-          })()}
+          {meeting &&
+            (() => {
+              const localMeeting = localizeAgent(meeting, locale);
+              return (
+                <article>
+                  <span className="ns-role">
+                    {localMeeting.name} · {isId ? "Contoh" : "Example"}
+                  </span>
+                  <h3>{isId ? "Catatan Anda" : "Your notes"}</h3>
+                  <p>{localMeeting.example}</p>
+                  <h3>{localMeeting.name}</h3>
+                  <p>{copy.demoQ}</p>
+                  <h3>{isId ? "Anda" : "You"}</h3>
+                  <p>{copy.demoA}</p>
+                  <h3>{localMeeting.name}</h3>
+                  <p>{copy.demoFollow}</p>
+                  <Link
+                    prefetch={false}
+                    className="ns-link"
+                    href={toolkit + "/meeting-assistant"}
+                  >
+                    {copy.tryAgent} <ArrowUpRight size={17} />
+                  </Link>
+                </article>
+              );
+            })()}
         </div>
       </section>
       <section className="ns-wrap ns-faq">

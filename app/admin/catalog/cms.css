@@ -47,7 +47,10 @@
   padding: 10px 16px;
   background: #eef4ff;
   color: #1557f9;
-  transition: background 0.15s, color 0.15s, transform 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s;
 }
 .studio nav a:hover {
   background: #e0ecff;
@@ -146,4 +149,22 @@
   .studio-two {
     display: block;
   }
+}
+.studio-goals {
+  border: 1px solid #dbe5f6;
+  border-radius: 14px;
+  padding: 16px;
+}
+.studio-goals summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 620;
+}
+.studio-goals p {
+  font-size: 14px;
+  color: #536583;
+  margin-top: 10px;
+}
+.studio-goals .studio-two {
+  margin-top: 15px;
 }

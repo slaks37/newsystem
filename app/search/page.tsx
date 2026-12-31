@@ -1,9 +1,7 @@
+import Image from "next/image";
 import { QueryBox } from "@/components/toolkit/QueryBox";
 import { status } from "@/lib/cms/provider";
-import {
-  getWebsiteConfig,
-  getLocalizedPageCopy,
-} from "@/lib/cms/site-config";
+import { getWebsiteConfig, getLocalizedPageCopy } from "@/lib/cms/site-config";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 
@@ -33,7 +31,8 @@ export default async function SearchPage() {
   const copy = getLocalizedPageCopy(config, locale);
 
   return (
-    <section className="ns ns-wrap ns-page">
+    <section className="ns ns-wrap ns-page wk-query">
+      <Image unoptimized width={100} height={100} alt="" src="/team/4.webp" />
       <h1>{copy.searchTitle}</h1>
       <p>{copy.searchIntro}</p>
       <QueryBox ai={providerStatus.search} locale={locale} />

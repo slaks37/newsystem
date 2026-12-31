@@ -6,10 +6,11 @@ import { stories } from "@/lib/cms/stories";
 export function Artwork({ post }: { post: BlogPost }) {
   const index = stories.findIndex((item) => item.slug === post.slug);
   const variant =
-    index === -1 ? 1 + (post.slug.length % 6) : [4, 2, 1, 6][index];
+    index === -1 ? 1 + (post.slug.length % 6) : [4, 2, 1, 6, 3, 5][index % 6];
   return (
     <div className={"journal-art tone" + variant}>
       <Image
+        loading="lazy"
         unoptimized
         src={
           post.coverImage?.startsWith("/") && !post.coverImage.startsWith("//")

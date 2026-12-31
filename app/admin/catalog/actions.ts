@@ -18,7 +18,10 @@ const divisions = [
 ] as const;
 const text = z.string().trim().min(1);
 const path = z.object({ focus: text.max(80), question: text.max(600) });
+const goal = z.string().trim().max(420);
+const outcomes = z.tuple([goal, goal, goal]);
 const schema = z.object({
+  goals: z.object({ id: outcomes, en: outcomes }).optional(),
   slug: text.regex(/^[a-z0-9][a-z0-9.-]{0,92}$/),
   name: text.max(240),
   category: z.enum(roles),
@@ -91,6 +94,12 @@ export async function save(form: FormData) {
           example: read("example"),
           result: read("result"),
           workflow: read("workflow"),
+          goals: form.has("goal-id-0")
+            ? {
+                id: [0, 1, 2].map((n) => read("goal-id-" + n)),
+                en: [0, 1, 2].map((n) => read("goal-en-" + n)),
+              }
+            : original?.data.goals,
           paths: [0, 1].map((n) => ({
             focus: read("focus" + n),
             question: read("question" + n),
