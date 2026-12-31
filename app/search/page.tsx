@@ -10,10 +10,17 @@ import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
+  const config = await getWebsiteConfig();
+  const locale = await getRequestLocale(config.language);
+  const isId = locale === "id";
   return resolvePageMetadata("/search", {
-    title: "Search AI agents, professions and articles",
-    description:
-      "Search the NewSystem catalog with a question in English or Indonesian. Find an agent, compare skill counts and explore articles.",
+    title: isId
+      ? "Cari AI Agents, Profesi, dan Artikel"
+      : "Search AI agents, professions and articles",
+    description: isId
+      ? "Cari katalog NewSystem dengan pertanyaan dalam Bahasa Indonesia atau Inggris. Temukan agent, profesi, dan artikel."
+      : "Search the NewSystem catalog with a question in English or Indonesian. Find an agent, compare skill counts and explore articles.",
+    locale,
   });
 }
 
@@ -29,7 +36,7 @@ export default async function SearchPage() {
     <section className="ns ns-wrap ns-page">
       <h1>{copy.searchTitle}</h1>
       <p>{copy.searchIntro}</p>
-      <QueryBox ai={providerStatus.search} />
+      <QueryBox ai={providerStatus.search} locale={locale} />
     </section>
   );
 }

@@ -1,20 +1,28 @@
 "use client";
+
 import { useState } from "react";
 import type { runSearch } from "@/lib/cms/search";
 import { ArrowUpRight, Search } from "lucide-react";
+import type { Locale } from "@/lib/i18n/locale";
+
 type Results = Awaited<ReturnType<typeof runSearch>> & { usedAI: boolean };
+
 export function QueryBox({
   admin = false,
   ai,
+  locale = "id",
 }: {
   admin?: boolean;
   ai: boolean;
+  locale?: Locale;
 }) {
-  const [q, set] = useState(""),
-    [useAI, toggle] = useState(false),
-    [busy, wait] = useState(false),
-    [error, fail] = useState(false);
+  const isId = locale === "id";
+  const [q, set] = useState("");
+  const [useAI, toggle] = useState(false);
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState(false);
   const [results, show] = useState<Results>();
+
   async function submit(value: string) {
     if (!value.trim() || busy) return;
     set(value);
@@ -35,6 +43,21 @@ export function QueryBox({
       wait(false);
     }
   }
+
+  const shortcuts = isId
+    ? [
+        "Berapa agen HR?",
+        "Skill OPC jalur B",
+        "Profesi admin gudang",
+        "Artikel tentang AI",
+      ]
+    : [
+        "How many HR agents?",
+        "OPC track B skills",
+        "Warehouse admin jobs",
+        "Articles about AI",
+      ];
+
   return (
     <div className="ns-query">
       <form
@@ -45,16 +68,20 @@ export function QueryBox({
       >
         <div>
           <input
-            aria-label="Catalog question"
+            aria-label={isId ? "Pertanyaan pencarian katalog" : "Catalog question"}
             value={q}
             onChange={(e) => set(e.target.value)}
-            placeholder="Cari agen untuk stok gudang…"
+            placeholder={
+              isId
+                ? "Cari agen untuk stok gudang, HR, marketing…"
+                : "Search agents for warehouse stock, HR, marketing…"
+            }
             maxLength={250}
             required
           />
           <button className="ns-btn" disabled={busy}>
             <Search size={17} />
-            {busy ? "…" : "Search"}
+            {busy ? "…" : isId ? "Cari" : "Search"}
           </button>
         </div>
         {ai && (
@@ -64,17 +91,14 @@ export function QueryBox({
               checked={useAI}
               onChange={(e) => toggle(e.target.checked)}
             />{" "}
-            Send this question to the configured AI provider for interpretation
+            {isId
+              ? "Gunakan bantuan AI untuk menerjemahkan pertanyaan ke query pencarian"
+              : "Send this question to the configured AI provider for interpretation"}
           </label>
         )}
       </form>
       <div className="ns-shortcuts">
-        {[
-          "Berapa agen HR?",
-          "Skill OPC track B",
-          "Profesi admin gudang",
-          "Artikel tentang AI",
-        ].map((t) => (
+        {shortcuts.map((t) => (
           <button
             type="button"
             disabled={busy}
@@ -87,15 +111,27 @@ export function QueryBox({
       </div>
       {error && (
         <p role="alert">
-          Search unavailable. Try a shorter question without sensitive data.
+          {isId
+            ? "Pencarian sedang tidak tersedia. Coba pertanyaan lebih singkat tanpa data sensitif."
+            : "Search unavailable. Try a shorter question without sensitive data."}
         </p>
       )}
       {results && (
         <>
           <p role="status">
-            {results.total} results ·{" "}
-            {results.usedAI ? "AI-assisted SQL" : "Rule-based SQL"}
-            {results.total > 40 ? " · Showing the first 40" : ""}
+            {results.total} {isId ? "hasil" : "results"} ·{" "}
+            {results.usedAI
+              ? isId
+                ? "SQL berbantuan AI"
+                : "AI-assisted SQL"
+              : isId
+                ? "SQL berbasis aturan"
+                : "Rule-based SQL"}
+            {results.total > 40
+              ? isId
+                ? " · Menampilkan 40 hasil pertama"
+                : " · Showing the first 40"
+              : ""}
           </p>
           <details open={admin}>
             <summary>Text to SQL</summary>

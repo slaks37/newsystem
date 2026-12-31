@@ -14,7 +14,13 @@ import {
   verifySameOrigin,
 } from "@/lib/security/http";
 import { agents } from "@/lib/data/agents";
-import { buildReadyPrompt } from "@/lib/data/prompt-library";
+import { custom as customRole } from "@/lib/cms/custom";
+import { jobs, profession } from "@/lib/data/jobs";
+import { AGENTS_ID, localizeAgent } from "@/lib/data/agents-id";
+import {
+  buildDetailedTaskSteps,
+  buildReadyPrompt,
+} from "@/lib/data/prompt-library";
 import { NextRequest } from "next/server";
 
 const pg = new PGlite();
@@ -134,47 +140,75 @@ describe("IP Visitor & App Usage Analytics", () => {
   });
 });
 
-describe("Prompt Library ready-to-copy builder (Role · Context · Task · Format · Audience)", () => {
-  it("generates a structured 5-part Markdown prompt with Role, Context, Task, Format, and Audience", () => {
+describe("Bilingual Prompt Library (Role · Context · Task [Step-by-Step] · Format · Audience)", () => {
+  it("has complete Bahasa Indonesia localization for all 100 catalog agents, custom-role, and occupations", () => {
+    expect(agents.length).toBe(100);
+    for (const agent of agents) {
+      expect(AGENTS_ID[agent.slug]).toBeDefined();
+      const localized = localizeAgent(agent, "id");
+      expect(localized.name.length).toBeGreaterThan(2);
+      expect(localized.summary.length).toBeGreaterThan(10);
+      expect(localized.workflow.length).toBeGreaterThan(20);
+      expect(localized.paths.length).toBe(2);
+    }
+    const localizedCustom = localizeAgent(customRole, "id");
+    expect(localizedCustom.name).not.toBe(customRole.name);
+
+    const sampleJob = profession(jobs[0]);
+    const localizedJob = localizeAgent(sampleJob, "id");
+    expect(localizedJob.name).toContain("Asisten ");
+  });
+
+  it("embeds a detailed numbered Step-by-Step Workflow inside Task in Bahasa Indonesia when locale is id", () => {
     const meeting = agents.find((a) => a.slug === "meeting-assistant")!;
-    const ready = buildReadyPrompt(
+    const stepsId = buildDetailedTaskSteps(meeting, 0, "id");
+    expect(stepsId.length).toBeGreaterThanOrEqual(5);
+
+    const readyId = buildReadyPrompt(
       meeting,
       {
-        roleOverride: "Senior Operations Chief of Staff",
+        roleOverride: "Chief of Staff Operasional Senior",
         brief: "Rapat operasional Senin: Budi kirim SOP baru hari Kamis.",
         focusIndex: 0,
         focusDetail: "Deadline Kamis jam 17:00 WIB",
         outputStyle: "checklist",
         audience: "Manajer pabrik & tim produksi",
         language: "Bahasa Indonesia",
-        businessContext: "Business & customer: Pabrik roti skala UMKM di Bandung",
+        businessContext: "Bisnis & pelanggan utama: Pabrik roti skala UMKM di Bandung",
       },
       "id",
     );
 
-    expect(ready).toContain("## Role");
-    expect(ready).toContain("Senior Operations Chief of Staff");
-    expect(ready).toContain("## Context");
-    expect(ready).toContain("Rapat operasional Senin: Budi kirim SOP baru hari Kamis.");
-    expect(ready).toContain("Deadline Kamis jam 17:00 WIB");
-    expect(ready).toContain("Pabrik roti skala UMKM di Bandung");
-    expect(ready).toContain("## Task");
-    expect(ready).toContain(meeting.workflow);
-    expect(ready).toContain("## Format");
-    expect(ready).toContain("Bahasa Indonesia");
-    expect(ready).toContain("## Audience");
-    expect(ready).toContain("Manajer pabrik & tim produksi");
+    expect(readyId).toContain("## Role");
+    expect(readyId).toContain("Chief of Staff Operasional Senior");
+    expect(readyId).toContain("## Context");
+    expect(readyId).toContain("Rapat operasional Senin: Budi kirim SOP baru hari Kamis.");
+    expect(readyId).toContain("Deadline Kamis jam 17:00 WIB");
+    expect(readyId).toContain("Pabrik roti skala UMKM di Bandung");
+    expect(readyId).toContain("## Task");
+    expect(readyId).toContain("Cara Pengerjaan (Step-by-Step Workflow Detail):");
+    expect(readyId).toContain("   1. Audit Konteks & Pemisahan Fakta:");
+    expect(readyId).toContain("   2. ");
+    expect(readyId).toContain("## Format");
+    expect(readyId).toContain("Bahasa Indonesia");
+    expect(readyId).toContain("## Audience");
+    expect(readyId).toContain("Manajer pabrik & tim produksi");
   });
 
-  it("includes all 5 sections and helpful defaults when copied directly without filling context", () => {
+  it("dynamically switches to English with numbered Step-by-Step Workflow inside Task when locale is en", () => {
     const first = agents[0];
-    const quick = buildReadyPrompt(first, {}, "id");
-    expect(quick).toContain("## Role");
-    expect(quick).toContain("## Context");
-    expect(quick).toContain("[Fill in your context here");
-    expect(quick).toContain("## Task");
-    expect(quick).toContain(first.workflow);
-    expect(quick).toContain("## Format");
-    expect(quick).toContain("## Audience");
+    const quickId = buildReadyPrompt(first, {}, "id");
+    expect(quickId).toContain("[Isi situasi/data Anda di sini");
+    expect(quickId).toContain("Cara Pengerjaan (Step-by-Step Workflow Detail):");
+
+    const quickEn = buildReadyPrompt(first, {}, "en");
+    expect(quickEn).toContain("## Role");
+    expect(quickEn).toContain("## Context");
+    expect(quickEn).toContain("[Fill in your context here");
+    expect(quickEn).toContain("## Task");
+    expect(quickEn).toContain("Detailed Step-by-Step Execution Workflow:");
+    expect(quickEn).toContain("   1. Context Audit & Fact Separation:");
+    expect(quickEn).toContain("## Format");
+    expect(quickEn).toContain("## Audience");
   });
 });

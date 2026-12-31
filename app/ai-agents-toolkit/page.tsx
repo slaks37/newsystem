@@ -8,15 +8,23 @@ import {
 } from "@/lib/cms/site-config";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { Library } from "@/components/toolkit/Library";
+import { localizeAgent } from "@/lib/data/agents-id";
 import { site, resolvePageMetadata, toolkit } from "@/lib/data/toolkit-seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
+  const config = await getWebsiteConfig();
+  const locale = await getRequestLocale(config.language);
+  const isId = locale === "id";
   return resolvePageMetadata(toolkit, {
-    title: "AI Agent Prompt Library | Ready-to-Copy Prompts for Work",
-    description:
-      "Explore 100 ready-to-copy AI prompt templates for HR, operations, finance, product, marketing and sales. Fill in your context and paste into ChatGPT, Claude, or Gemini.",
+    title: isId
+      ? "100 AI Agents & Prompt Library Siap Pakai"
+      : "AI Agent Prompt Library | Ready-to-Copy Prompts for Work",
+    description: isId
+      ? "Jelajahi 100 AI agent & template prompt siap copy (Role, Context, Task + Step-by-Step Workflow, Format, Audience) untuk HR, operasional, keuangan, produk, marketing, dan sales."
+      : "Explore 100 ready-to-copy AI prompt templates (Role, Context, Task + Step-by-Step Workflow, Format, Audience) for HR, operations, finance, product, marketing and sales.",
+    locale,
   });
 }
 
@@ -41,13 +49,16 @@ export default async function Toolkit() {
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: agents.length,
-      itemListElement: agents.map((a, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name: a.name,
-        description: a.summary,
-        url: site + toolkit + "/" + a.slug,
-      })),
+      itemListElement: agents.map((a, i) => {
+        const local = localizeAgent(a, locale);
+        return {
+          "@type": "ListItem",
+          position: i + 1,
+          name: local.name,
+          description: local.summary,
+          url: site + toolkit + "/" + a.slug,
+        };
+      }),
     },
   };
 
@@ -69,14 +80,14 @@ export default async function Toolkit() {
       <div className="ns-plib-hero">
         <span className="ns-plib-eyebrow">
           {isId
-            ? `${agents.length} Prompt Library · Format Role · Context · Task · Format · Audience`
-            : `${agents.length} Prompt Library · Role · Context · Task · Format · Audience`}
+            ? `${agents.length} AI Agents & Prompt · Role · Context · Task (Step-by-Step Workflow) · Format · Audience`
+            : `${agents.length} AI Agents & Prompts · Role · Context · Task (Step-by-Step Workflow) · Format · Audience`}
         </span>
         <h1>{copy.library}</h1>
         <p>
           {isId
-            ? `Setiap prompt tersusun rapi dengan standar Role, Context, Task, Format, dan Audience. Isi konteks Anda, lalu langsung salin ke ChatGPT, Claude, Gemini, atau Perplexity.`
-            : `Every prompt follows the structured Role, Context, Task, Format, and Audience standard. Fill in your context and copy-paste straight into ChatGPT, Claude, Gemini, or Perplexity.`}
+            ? `Setiap agent & prompt tersusun rapi dengan standar Role, Context, Task (lengkap dengan cara pengerjaan step-by-step detail), Format, dan Audience. Isi konteks Anda, lalu langsung salin ke ChatGPT, Claude, Gemini, atau Perplexity.`
+            : `Every agent prompt follows the structured Role, Context, Task (complete with detailed step-by-step execution workflow), Format, and Audience standard. Fill in your context and copy-paste straight into ChatGPT, Claude, Gemini, or Perplexity.`}
         </p>
 
         <div className="ns-ai-strip" aria-label="Compatible AI apps">

@@ -1,59 +1,101 @@
 "use client";
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import type { Locale } from "@/lib/i18n/locale";
+
 const key = "ns:opc-v1";
-const fields = [
+
+const fieldsEn = [
   "Business & customer",
   "Current goal",
   "Time, budget & limits",
   "Decisions to carry forward",
 ];
+
+const fieldsId = [
+  "Bisnis & pelanggan utama",
+  "Target saat ini",
+  "Waktu, anggaran & batasan",
+  "Keputusan yang sudah disepakati",
+];
+
 function read() {
   const data: unknown = JSON.parse(localStorage.getItem(key) || "[]");
-  return fields.map((_, i) =>
+  return fieldsEn.map((_, i) =>
     Array.isArray(data) && typeof data[i] === "string"
       ? data[i].slice(0, 1500)
       : "",
   );
 }
-export function readSavedOpcContext(): string {
+
+export function readSavedOpcContext(locale: Locale = "id"): string {
+  const labels = locale === "id" ? fieldsId : fieldsEn;
   try {
     return read()
-      .map((v, i) => (v.trim() ? `${fields[i]}: ${v.trim()}` : ""))
+      .map((v, i) => (v.trim() ? `${labels[i]}: ${v.trim()}` : ""))
       .filter(Boolean)
       .join("\n");
   } catch {
     return "";
   }
 }
-export function Memory() {
-  const [values, set] = useState<string[]>(fields.map(() => ""));
+
+export function Memory({ locale = "id" }: { locale?: Locale }) {
+  const isId = locale === "id";
+  const labels = isId ? fieldsId : fieldsEn;
+  const [values, set] = useState<string[]>(fieldsEn.map(() => ""));
   const [note, message] = useState("");
+
   useEffect(() => {
     try {
       set(read());
     } catch {
-      message("Local storage is unavailable.");
+      message(
+        isId
+          ? "Penyimpanan browser tidak tersedia."
+          : "Local storage is unavailable.",
+      );
     }
-  }, []);
+  }, [isId]);
+
   function persist(clear: boolean) {
     try {
       if (clear) {
         localStorage.removeItem(key);
-        set(fields.map(() => ""));
-      } else localStorage.setItem(key, JSON.stringify(values));
-      message(clear ? "Cleared from this browser." : "Saved on this browser.");
+        set(fieldsEn.map(() => ""));
+      } else {
+        localStorage.setItem(key, JSON.stringify(values));
+      }
+      message(
+        clear
+          ? isId
+            ? "Dihapus dari browser ini."
+            : "Cleared from this browser."
+          : isId
+            ? "Tersimpan di browser ini."
+            : "Saved on this browser.",
+      );
     } catch {
-      message("Unable to update local storage. Check your browser settings.");
+      message(
+        isId
+          ? "Gagal menyimpan di browser. Periksa pengaturan browser Anda."
+          : "Unable to update local storage. Check your browser settings.",
+      );
     }
   }
+
   return (
     <details className="ns-memory">
-      <summary>Business context &amp; memory</summary>
+      <summary>
+        {isId
+          ? "Konteks & Memori Bisnis OPC (Tersimpan di Browser)"
+          : "Business context & memory"}
+      </summary>
       <p>
-        Keep one brief for all eight divisions on this browser. Save only what
-        you want to reuse, leave out sensitive information and choose whether to
-        include it in each agent. Add approved decisions here after each chat.
+        {isId
+          ? "Simpan satu profil bisnis singkat untuk dipakai ulang di seluruh 8 divisi OPC pada browser ini. Jangan masukkan data rahasia/password, dan centang saat ingin menyertakannya ke dalam prompt."
+          : "Keep one brief for all eight divisions on this browser. Save only what you want to reuse, leave out sensitive information and choose whether to include it in each prompt."}
       </p>
       <form
         onSubmit={(e) => {
@@ -62,8 +104,8 @@ export function Memory() {
         }}
       >
         <div>
-          {fields.map((label, i) => (
-            <label key={label}>
+          {labels.map((label, i) => (
+            <label key={fieldsEn[i]}>
               {label}
               <textarea
                 rows={2}
@@ -71,20 +113,24 @@ export function Memory() {
                 value={values[i]}
                 onChange={(e) => {
                   set(values.map((v, j) => (i === j ? e.target.value : v)));
-                  message("Unsaved changes");
+                  message(
+                    isId ? "Perubahan belum disimpan" : "Unsaved changes",
+                  );
                 }}
               />
             </label>
           ))}
         </div>
         <div className="ns-buttons">
-          <button className="ns-btn ns-small">Save context</button>
+          <button className="ns-btn ns-small">
+            {isId ? "Simpan konteks" : "Save context"}
+          </button>
           <button
             type="button"
             className="ns-link"
             onClick={() => persist(true)}
           >
-            Clear context
+            {isId ? "Hapus konteks" : "Clear context"}
           </button>
           <span role="status">{note}</span>
         </div>
@@ -92,30 +138,30 @@ export function Memory() {
     </details>
   );
 }
+
 export function ContextChoice({
   included,
   onChange,
+  locale = "id",
 }: {
   included: boolean;
   onChange: (s: string) => void;
+  locale?: Locale;
 }) {
+  const isId = locale === "id";
   const [context, set] = useState("");
+
   useEffect(() => {
     function sync() {
-      let saved = "";
-      try {
-        saved = read()
-          .map((v, i) => (v.trim() ? fields[i] + ": " + v : ""))
-          .filter(Boolean)
-          .join("\n");
-      } catch {}
+      const saved = readSavedOpcContext(locale);
       set(saved);
       onChange("");
     }
     sync();
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [onChange]);
+  }, [onChange, locale]);
+
   return (
     <div className="ns-use">
       {context ? (
@@ -126,15 +172,23 @@ export function ContextChoice({
               checked={included}
               onChange={(e) => onChange(e.target.checked ? context : "")}
             />{" "}
-            Include saved business context
+            {isId
+              ? "Sertakan memori konteks bisnis OPC yang tersimpan"
+              : "Include saved business context"}
           </label>
           <details>
-            <summary>Review saved context</summary>
+            <summary>
+              {isId ? "Lihat konteks tersimpan" : "Review saved context"}
+            </summary>
             <p>{context}</p>
           </details>
         </>
       ) : (
-        <Link href="/opc">Set up optional business context ↗</Link>
+        <Link href="/opc">
+          {isId
+            ? "Atur konteks bisnis OPC opsional ↗"
+            : "Set up optional business context ↗"}
+        </Link>
       )}
     </div>
   );

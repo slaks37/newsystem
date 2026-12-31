@@ -10,6 +10,7 @@ import {
   Copy,
   Download,
   FileCode2,
+  ListChecks,
   RotateCcw,
   Search,
   Sparkles,
@@ -17,14 +18,17 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import type { Agent } from "@/lib/data/agents";
+import { localizeAgent } from "@/lib/data/agents-id";
 import { roles } from "@/lib/data/roles";
 import {
   CATEGORY_META,
+  buildDetailedTaskSteps,
   buildReadyPrompt,
   getAudienceSuggestions,
   getCategoryDesc,
   getCategoryLabel,
   getDefaultAudience,
+  getOpcDivisionLabel,
   type OutputFormatStyle,
 } from "@/lib/data/prompt-library";
 import { ContextChoice } from "./Memory";
@@ -59,22 +63,41 @@ function useSaved() {
   return list;
 }
 
-export function Save({ slug, name }: { slug: string; name: string }) {
+export function Save({
+  slug,
+  name,
+  locale = "id",
+}: {
+  slug: string;
+  name: string;
+  locale?: Locale;
+}) {
   const saved = useSaved().includes(slug);
+  const isId = locale === "id";
   return (
     <button
       type="button"
       className="ns-save"
-      aria-label={(saved ? "Remove from saved: " : "Save ") + name}
+      aria-label={
+        isId
+          ? (saved ? "Hapus dari tersimpan: " : "Simpan ") + name
+          : (saved ? "Remove from saved: " : "Save ") + name
+      }
       aria-pressed={saved}
-      onClick={() => {
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
         try {
           const next = readSaved().filter((s) => s !== slug);
           if (!saved) next.push(slug);
           localStorage.setItem(SAVED_KEY, JSON.stringify(next));
           window.dispatchEvent(new Event(SAVED_KEY));
         } catch {
-          alert("Allow storage in this browser to save agents.");
+          alert(
+            isId
+              ? "Izinkan penyimpanan browser untuk menyimpan agent."
+              : "Allow storage in this browser to save agents.",
+          );
         }
       }}
     >
@@ -84,7 +107,8 @@ export function Save({ slug, name }: { slug: string; name: string }) {
 }
 
 export function Portrait({ agent }: { agent: Agent }) {
-  const i = roles.indexOf(agent.category) + 1;
+  const idx = roles.indexOf(agent.category);
+  const i = idx >= 0 ? idx + 1 : 1;
   return (
     <div className={"ns-art art" + i}>
       <Image
@@ -103,7 +127,7 @@ export function CopyButton({
   label = "Copy prompt",
   copiedLabel = "Copied!",
   slug,
-  locale,
+  locale = "id",
   compact = false,
 }: {
   text: string;
@@ -123,6 +147,7 @@ export function CopyButton({
       className={compact ? "ns-pcard-copy" : "ns-btn"}
       aria-live="polite"
       onClick={async (e) => {
+        e.preventDefault();
         e.stopPropagation();
         try {
           await navigator.clipboard.writeText(text);
@@ -133,7 +158,7 @@ export function CopyButton({
             locale,
           });
         } catch {
-          set("Select & copy manually");
+          set(locale === "id" ? "Salin manual" : "Select & copy");
         }
         clearTimeout(timer.current);
         timer.current = window.setTimeout(() => set(""), 2200);
@@ -149,62 +174,66 @@ export function CopyButton({
   );
 }
 
-function PromptCard({
+export function PromptCard({
   agent: a,
-  locale = "en",
+  locale = "id",
 }: {
   agent: Agent;
   locale?: Locale;
 }) {
   const isId = locale === "id";
+  const local = localizeAgent(a, locale);
   const accent = CATEGORY_META[a.category]?.accent || "#1557f9";
   const quickPrompt = buildReadyPrompt(
     a,
     {
-      language: isId ? "Bahasa Indonesia" : "Match my language",
+      language: isId ? "Bahasa Indonesia" : "English",
     },
     locale,
   );
 
   return (
     <article className="ns-card ns-pcard">
-      <div className="ns-pcard-top">
-        <div className="ns-pcard-badges">
-          <span
-            className="ns-pcard-cat"
-            style={{
-              color: accent,
-              backgroundColor: `${accent}14`,
-              borderColor: `${accent}30`,
-            }}
-          >
-            {getCategoryLabel(a.category, locale)}
-          </span>
-          {a.opc && (
-            <span className="ns-pcard-opc">
-              OPC{a.opc.track ? ` ${a.opc.track}` : ""}
-            </span>
-          )}
-        </div>
-        <Save slug={a.slug} name={a.name} />
-      </div>
-
       <Link
         prefetch={false}
         href={"/ai-agents-toolkit/" + a.slug}
-        className="ns-pcard-body"
+        className="ns-pcard-main"
       >
-        <h3>
-          <span>{a.name}</span>
-          <ArrowUpRight size={18} />
-        </h3>
-        <p>{a.summary}</p>
-        <div className="ns-pcard-tags">
-          {a.paths.map((p) => (
-            <span key={p.focus}>{p.focus}</span>
-          ))}
+        <Portrait agent={a} />
+        <div className="ns-pcard-content">
+          <div className="ns-pcard-badges">
+            <span
+              className="ns-pcard-cat"
+              style={{
+                color: accent,
+                backgroundColor: `${accent}14`,
+                borderColor: `${accent}30`,
+              }}
+            >
+              {getCategoryLabel(a.category, locale)}
+            </span>
+            {a.opc && (
+              <span className="ns-pcard-opc">
+                OPC{a.opc.track ? ` · ${a.opc.track}` : ""}
+              </span>
+            )}
+          </div>
+
+          <h3>
+            <span>{local.name}</span>
+            <ArrowUpRight size={18} />
+          </h3>
+          <p>{local.summary}</p>
+
+          <div className="ns-pcard-tags">
+            {local.paths.map((p) => (
+              <span key={p.focus}>{p.focus}</span>
+            ))}
+          </div>
         </div>
       </Link>
+
+      <Save slug={a.slug} name={local.name} locale={locale} />
 
       <div className="ns-pcard-foot">
         <Link
@@ -213,14 +242,14 @@ function PromptCard({
           className="ns-pcard-open"
         >
           <Sparkles size={14} />
-          <span>{isId ? "Isi Konteks & Pakai" : "Customize & Copy"}</span>
+          <span>{isId ? "Isi Konteks" : "Customize"}</span>
         </Link>
         <CopyButton
           compact
           text={quickPrompt}
           slug={a.slug}
           locale={locale}
-          label={isId ? "Copy Cepat" : "Quick Copy"}
+          label={isId ? "Copy Prompt" : "Quick Copy"}
           copiedLabel={isId ? "Tersalin!" : "Copied!"}
         />
       </div>
@@ -246,7 +275,7 @@ const keywords: Record<string, string> = {
 export function Library({
   items = [],
   mode,
-  locale = "en",
+  locale = "id",
 }: {
   items?: Agent[];
   mode: "agents" | "featured" | "saved";
@@ -282,13 +311,18 @@ export function Library({
 
   const filtered = items.filter((a) => {
     const inCategory = category === "All" || category === a.category;
+    const localId = localizeAgent(a, "id");
     const searchable = [
       a.name,
       a.summary,
+      localId.name,
+      localId.summary,
       a.category,
       getCategoryLabel(a.category, "id"),
       getCategoryLabel(a.category, "en"),
-      a.opc ? "OPC " + a.opc.division : "",
+      a.opc
+        ? `OPC ${a.opc.division} ${getOpcDivisionLabel(a.opc.division, "id")}`
+        : "",
       a.category === "Operations"
         ? "operasional"
         : a.category === "HR"
@@ -296,6 +330,7 @@ export function Library({
           : "",
       keywords[a.slug] || "",
       ...a.paths.map((p) => p.focus),
+      ...localId.paths.map((p) => p.focus),
     ]
       .join(" ")
       .toLowerCase();
@@ -322,6 +357,9 @@ export function Library({
           .filter((g) => g.agents.length > 0)
       : null;
 
+  const gridClass =
+    mode === "featured" ? "ns-grid ns-pgrid-featured" : "ns-grid ns-pgrid";
+
   return (
     <>
       {mode === "agents" && (
@@ -332,10 +370,10 @@ export function Library({
               type="search"
               placeholder={
                 isId
-                  ? "Cari prompt berdasarkan tugas, divisi, atau tujuan (mis. HR, SOP, marketing, sales)…"
-                  : "Search prompts by task, role, or goal (e.g. HR, SOP, marketing, sales)…"
+                  ? "Cari agent & prompt berdasarkan tugas, divisi, atau tujuan (mis. HR, SOP, marketing, sales)…"
+                  : "Search agents & prompts by task, role, or goal (e.g. HR, SOP, marketing, sales)…"
               }
-              aria-label={isId ? "Cari prompt" : "Search prompts"}
+              aria-label={isId ? "Cari agent dan prompt" : "Search prompts"}
               value={term}
               onChange={(e) => setTerm(e.target.value)}
             />
@@ -372,15 +410,15 @@ export function Library({
             <>
               <p>
                 {isId
-                  ? "Simpan prompt favorit Anda agar mudah diakses kembali di browser ini."
-                  : "Bookmark a prompt to keep it here on this browser."}
+                  ? "Simpan agent & prompt favorit Anda agar mudah diakses kembali di browser ini."
+                  : "Bookmark an agent prompt to keep it here on this browser."}
               </p>
               <Link
                 prefetch={false}
                 href="/ai-agents-toolkit"
                 className="ns-btn"
               >
-                {isId ? "Jelajahi Prompt Library" : "Explore AI agents"}{" "}
+                {isId ? "Jelajahi AI Agents" : "Explore AI agents"}{" "}
                 <ArrowRight size={18} />
               </Link>
             </>
@@ -388,7 +426,7 @@ export function Library({
             <>
               <p>
                 {isId
-                  ? "Tidak ada prompt yang cocok. Coba kata kunci atau kategori lain."
+                  ? "Tidak ada agent yang cocok. Coba kata kunci atau kategori lain."
                   : "No matches. Try a different task or category."}
               </p>
               <button
@@ -424,7 +462,7 @@ export function Library({
                       <h2>{getCategoryLabel(role, locale)}</h2>
                       <span className="ns-plib-count">
                         {groupAgents.length}{" "}
-                        {isId ? "prompt" : "prompts"}
+                        {isId ? "agent" : "agents"}
                       </span>
                     </div>
                     <p>{getCategoryDesc(role, locale)}</p>
@@ -449,7 +487,7 @@ export function Library({
           })}
         </div>
       ) : (
-        <div className="ns-grid ns-pgrid">
+        <div className={gridClass}>
           {filtered.map((a) => (
             <PromptCard key={a.slug} agent={a} locale={locale} />
           ))}
@@ -460,20 +498,22 @@ export function Library({
 }
 
 /**
- * Interactive Prompt Library Customizer (replaces multi-turn chat interview).
- * Lets visitors fill in their specific context, pick their priority focus and output format,
- * and immediately copy/download the live-generated Markdown prompt into ChatGPT, Claude, Gemini, or Perplexity.
+ * Interactive Prompt Library Customizer following Role · Context · Task · Format · Audience.
+ * Task embeds a detailed numbered Step-by-Step Workflow ("Cara Pengerjaan").
+ * Automatically synchronizes UI and generated prompt language with the selected header locale (ID / EN).
  */
 export function Editor({
   agent: a,
   ai = false,
-  locale = "en",
+  locale = "id",
 }: {
   agent: Agent;
   ai?: boolean;
   locale?: Locale;
 }) {
   const isId = locale === "id";
+  const local = localizeAgent(a, locale);
+
   const [roleOverride, setRoleOverride] = useState("");
   const [brief, setBrief] = useState("");
   const [focusIndex, setFocusIndex] = useState<0 | 1>(0);
@@ -481,9 +521,16 @@ export function Editor({
   const [outputStyle, setOutputStyle] = useState<OutputFormatStyle>("detailed");
   const [audience, setAudience] = useState("");
   const [language, setLanguage] = useState(
-    isId ? "Bahasa Indonesia" : "Match my language",
+    isId ? "Bahasa Indonesia" : "English",
   );
+  const [langTouched, setLangTouched] = useState(false);
   const [business, setBusiness] = useState("");
+
+  useEffect(() => {
+    if (!langTouched) {
+      setLanguage(locale === "id" ? "Bahasa Indonesia" : "English");
+    }
+  }, [locale, langTouched]);
 
   // Optional AI preview (only when admin enables AI provider)
   const [previewResult, setPreviewResult] = useState<{
@@ -493,9 +540,10 @@ export function Editor({
   }>();
   const [busy, setBusy] = useState(false);
 
-  const selectedPath = a.paths[focusIndex] ?? a.paths[0];
+  const selectedPath = local.paths[focusIndex] ?? local.paths[0];
   const defaultAudience = getDefaultAudience(a.category, locale);
   const audienceSuggestions = getAudienceSuggestions(a.category, locale);
+  const workflowSteps = buildDetailedTaskSteps(a, focusIndex, locale);
 
   const promptText = buildReadyPrompt(
     a,
@@ -527,7 +575,7 @@ export function Editor({
     setBusy(true);
     try {
       const history = [
-        { question: a.opening, answer: brief.trim() || a.example },
+        { question: local.opening, answer: brief.trim() || local.example },
         { question: "Focus", answer: selectedPath.focus },
         ...(focusDetail.trim()
           ? [{ question: selectedPath.question, answer: focusDetail.trim() }]
@@ -556,7 +604,7 @@ export function Editor({
       className="ns-prompt-studio"
       aria-label={isId ? "Kustomisasi Prompt" : "Prompt customizer"}
     >
-      {/* STEP 1: Role · Context · Task · Format · Audience */}
+      {/* STEP 1: Role · Context · Task (with Step-by-Step Workflow) · Format · Audience */}
       <div className="ns-ps-form">
         <div className="ns-ps-head">
           <div>
@@ -565,7 +613,7 @@ export function Editor({
             </span>
             <h2>
               {isId
-                ? "Isi konteks Anda, lalu copy ke AI"
+                ? "Sesuaikan konteks Anda, lalu copy ke AI"
                 : "Fill in your details, then copy to AI"}
             </h2>
           </div>
@@ -582,13 +630,17 @@ export function Editor({
               }}
             >
               <RotateCcw size={14} />
-              Reset
+              {isId ? "Reset" : "Reset"}
             </button>
           )}
         </div>
 
         {a.opc && (
-          <ContextChoice onChange={setBusiness} included={Boolean(business)} />
+          <ContextChoice
+            onChange={setBusiness}
+            included={Boolean(business)}
+            locale={locale}
+          />
         )}
 
         {/* 1. ROLE */}
@@ -596,7 +648,11 @@ export function Editor({
           <label htmlFor="prompt-role">
             1. Role{" "}
             <span className="font-normal text-[#505e76]">
-              ({isId ? "Peran AI — opsional untuk diubah" : "AI Role — optional override"})
+              (
+              {isId
+                ? "Peran AI — opsional jika ingin diubah"
+                : "AI Role — optional override"}
+              )
             </span>
           </label>
           <input
@@ -607,8 +663,8 @@ export function Editor({
             onChange={(e) => setRoleOverride(e.target.value)}
             placeholder={
               isId
-                ? `Default: Senior ${a.name} (${getCategoryLabel(a.category, locale)})`
-                : `Default: Senior ${a.name} (${getCategoryLabel(a.category, locale)})`
+                ? `Default: ${local.name} Senior (${getCategoryLabel(a.category, locale)})`
+                : `Default: Senior ${local.name} (${getCategoryLabel(a.category, locale)})`
             }
           />
         </div>
@@ -617,14 +673,16 @@ export function Editor({
         <div className="ns-ps-field">
           <div className="ns-ps-label-row">
             <label htmlFor="prompt-brief">
-              2. Context — {a.opening}
+              2. Context — {local.opening}
             </label>
             <button
               type="button"
               className="ns-link"
-              onClick={() => setBrief(brief === a.example ? "" : a.example)}
+              onClick={() =>
+                setBrief(brief === local.example ? "" : local.example)
+              }
             >
-              {brief === a.example
+              {brief === local.example
                 ? isId
                   ? "Kosongkan contoh"
                   : "Clear example"
@@ -641,24 +699,27 @@ export function Editor({
             onChange={(e) => setBrief(e.target.value)}
             placeholder={
               isId
-                ? `Ceritakan situasi & data Anda… (Contoh: ${a.example})`
-                : `Describe your situation & data… (Example: ${a.example})`
+                ? `Ceritakan situasi & data Anda… (Contoh: ${local.example})`
+                : `Describe your situation & data… (Example: ${local.example})`
             }
           />
           <p className="ns-ps-hint">
             {isId
-              ? "Opsional: boleh langsung klik Copy Prompt jika ingin mengisi langsung di AI. Jangan masukkan password/rahasia."
+              ? "Opsional: Anda bisa langsung klik Copy Prompt jika ingin menempelkan data langsung di chat AI. Jangan masukkan password/kunci rahasia."
               : "Optional: copy right away or fill this in to embed directly into your prompt. Leave out secrets."}
           </p>
         </div>
 
-        {/* 3. TASK */}
+        {/* 3. TASK + STEP-BY-STEP WORKFLOW PREVIEW */}
         <fieldset className="ns-ps-field">
           <legend>
-            3. Task — {isId ? "Pilih fokus tugas utama" : "Choose primary task focus"}
+            3. Task —{" "}
+            {isId
+              ? "Pilih fokus tugas & cara pengerjaan (Step-by-Step Workflow)"
+              : "Choose task focus & step-by-step execution workflow"}
           </legend>
           <div className="ns-ps-pills">
-            {a.paths.map((p, idx) => (
+            {local.paths.map((p, idx) => (
               <button
                 key={p.focus}
                 type="button"
@@ -681,17 +742,33 @@ export function Editor({
             onChange={(e) => setFocusDetail(e.target.value)}
             placeholder={
               isId
-                ? "Tambahkan detail target, batasan, atau deadline (opsional)…"
+                ? "Tambahkan detail target, batasan kebijakan, atau deadline (opsional)…"
                 : "Add specific targets, constraints, or deadlines (optional)…"
             }
           />
+
+          <details className="ns-workflow-box">
+            <summary>
+              <ListChecks size={15} />
+              <span>
+                {isId
+                  ? `Lihat Cara Pengerjaan di dalam Task (${workflowSteps.length} langkah detail)`
+                  : `View Step-by-Step Workflow inside Task (${workflowSteps.length} detailed steps)`}
+              </span>
+            </summary>
+            <ol className="ns-workflow-steps">
+              {workflowSteps.map((step, idx) => (
+                <li key={idx}>{step}</li>
+              ))}
+            </ol>
+          </details>
         </fieldset>
 
         {/* 4. FORMAT */}
         <div className="ns-ps-row-two">
           <fieldset className="ns-ps-field">
             <legend>
-              4. Format — {isId ? "Gaya output" : "Output format"}
+              4. Format — {isId ? "Gaya keluaran" : "Output format"}
             </legend>
             <div className="ns-ps-pills">
               {(
@@ -721,20 +798,25 @@ export function Editor({
             <select
               id="prompt-lang"
               value={language}
-              onChange={(e) => setLanguage(e.target.value)}
+              onChange={(e) => {
+                setLangTouched(true);
+                setLanguage(e.target.value);
+              }}
             >
               {[
-                "Match my language",
                 "Bahasa Indonesia",
                 "English",
+                "Match my language",
                 "Español",
                 "Français",
                 "日本語",
                 "中文",
               ].map((l) => (
                 <option key={l} value={l}>
-                  {l === "Match my language" && isId
-                    ? "Ikuti bahasa konteks saya"
+                  {l === "Match my language"
+                    ? isId
+                      ? "Ikuti bahasa konteks saya"
+                      : "Match my language"
                     : l}
                 </option>
               ))}
@@ -746,7 +828,9 @@ export function Editor({
         <div className="ns-ps-field">
           <label htmlFor="prompt-audience">
             5. Audience —{" "}
-            {isId ? "Siapa target pembaca/penerima hasil?" : "Who is the target audience?"}
+            {isId
+              ? "Siapa target pembaca / penerima hasil?"
+              : "Who is the target audience?"}
           </label>
           <input
             id="prompt-audience"
@@ -811,13 +895,13 @@ export function Editor({
             }
           >
             <Download size={17} />
-            <span>Download .md</span>
+            <span>{isId ? "Unduh .md" : "Download .md"}</span>
           </a>
         </div>
 
         <div className="ns-apps ns-ps-apps">
           <span className="ns-ps-apps-label">
-            {isId ? "Lalu paste ke:" : "Then paste into:"}
+            {isId ? "Lalu tempel (paste) ke:" : "Then paste into:"}
           </span>
           {[
             ["ChatGPT", "https://chatgpt.com/"],

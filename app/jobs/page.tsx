@@ -7,15 +7,23 @@ import {
 } from "@/lib/cms/site-config";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { searchJobs, families } from "@/lib/data/jobs";
+import { JOB_FAMILY_LABELS_ID } from "@/lib/data/agents-id";
 import { resolvePageMetadata } from "@/lib/data/toolkit-seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
+  const config = await getWebsiteConfig();
+  const locale = await getRequestLocale(config.language);
+  const isId = locale === "id";
   return resolvePageMetadata("/jobs", {
-    title: "AI Agents by Profession | 1,016 Occupations",
-    description:
-      "Find an interactive AI assistant by occupation, job title or code. Explore HR, operations, education, technology, logistics and more across 23 job families.",
+    title: isId
+      ? "AI Agents Berdasarkan Profesi | 1.016 Pekerjaan"
+      : "AI Agents by Profession | 1,016 Occupations",
+    description: isId
+      ? "Temukan prompt AI terstruktur berdasarkan profesi, jabatan, atau kode pekerjaan di 23 rumpun profesi."
+      : "Find an interactive AI prompt by occupation, job title or code. Explore HR, operations, education, technology, logistics and more across 23 job families.",
+    locale,
   });
 }
 
@@ -39,6 +47,10 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
   const matches = searchJobs(q, family, jobs);
   const filtered = !!(q || family);
 
+  const shortcutTerms = isId
+    ? ["HR", "Operasional", "Admin gudang", "Guru", "Kasir", "Barista"]
+    : ["HR", "Operations", "Warehouse", "Teacher", "Cashier", "Accountant"];
+
   return (
     <section className="ns ns-wrap ns-page">
       <h1>{copy.jobs}</h1>
@@ -55,7 +67,11 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
             type="search"
             maxLength={100}
             aria-label={isId ? "Nama profesi atau kode" : "Job title or code"}
-            placeholder="HR, admin gudang, kasir…"
+            placeholder={
+              isId
+                ? "HR, admin gudang, kasir, akuntan…"
+                : "HR, warehouse manager, cashier, accountant…"
+            }
             defaultValue={q}
           />
         </label>
@@ -69,7 +85,9 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
           </option>
           {Object.entries(families).map(([id, [name]]) => (
             <option key={id} value={id}>
-              {name}
+              {isId && JOB_FAMILY_LABELS_ID[name]
+                ? JOB_FAMILY_LABELS_ID[name]
+                : name}
             </option>
           ))}
         </select>
@@ -86,13 +104,11 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
             <Link href="/jobs">{isId ? "Hapus pencarian" : "Clear search"}</Link>
           </>
         ) : (
-          ["HR", "Operasional", "Admin gudang", "Guru", "Kasir", "Barista"].map(
-            (term) => (
-              <a key={term} href={"/jobs?q=" + encodeURIComponent(term)}>
-                {term}
-              </a>
-            ),
-          )
+          shortcutTerms.map((term) => (
+            <a key={term} href={"/jobs?q=" + encodeURIComponent(term)}>
+              {term}
+            </a>
+          ))
         )}
         <Link className="ns-custom" href="/jobs/custom">
           {isId ? "Buat peran kustom ↗" : "Create a custom role ↗"}
@@ -111,10 +127,14 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
         {Object.entries(families).map(([id, [name]]) => {
           const group = matches.filter((j) => j.code.startsWith(id));
           if (!group.length) return null;
+          const displayFamily =
+            isId && JOB_FAMILY_LABELS_ID[name]
+              ? JOB_FAMILY_LABELS_ID[name]
+              : name;
           return (
             <details key={id} open={filtered}>
               <summary>
-                {name} <small>{group.length}</small>
+                {displayFamily} <small>{group.length}</small>
               </summary>
               <div>
                 {group.map((j) => (
@@ -129,39 +149,41 @@ export default async function Jobs({ searchParams }: { searchParams: Params }) {
       </div>
       <section className="ns-sources" id="sources">
         <h2>{isId ? "Tentang profil profesi ini" : "About these profiles"}</h2>
-        <p>
-          Titles, alternative names and selected skill and activity ratings come
-          from the{" "}
-          <a href="https://www.onetcenter.org/database.html">
-            O*NET® 31.1 Database
-          </a>{" "}
-          by the{" "}
-          <a href="https://www.dol.gov/agencies/eta">
-            U.S. Department of Labor, Employment and Training Administration
-          </a>{" "}
-          (USDOL/ETA), under{" "}
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-          This US classification includes broad groups. When ratings are
-          missing, the guide asks about your duties. NewSystem selected
-          highlights, added local search terms and wrote interview guides.
-          USDOL/ETA has not approved, endorsed or tested these changes. O*NET®
-          is a trademark of USDOL/ETA.
-        </p>
-        <p>
-          For skill development and local task examples, we consulted the{" "}
-          <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/5-region-economy-and-industry-insights/">
-            World Economic Forum
-          </a>{" "}
-          and Jobstreet Indonesia listings for{" "}
-          <a href="https://id.jobstreet.com/id/staff-rekrutmen-dan-personalia-jobs/full-time">
-            HR
-          </a>{" "}
-          and{" "}
-          <a href="https://id.jobstreet.com/id/warehouse%2Badmin-jobs">
-            warehouse work
-          </a>
-          .
-        </p>
+        {isId ? (
+          <p>
+            Nama jabatan, alternatif peran, serta daftar keahlian dan aktivitas
+            kerja bersumber dari{" "}
+            <a href="https://www.onetcenter.org/database.html">
+              O*NET® 31.1 Database
+            </a>{" "}
+            oleh{" "}
+            <a href="https://www.dol.gov/agencies/eta">
+              U.S. Department of Labor, Employment and Training Administration
+            </a>{" "}
+            (USDOL/ETA) di bawah lisensi{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+            NewSystem mengadaptasi struktur prompt, istilah pencarian lokal
+            Indonesia, dan workflow pengerjaan langkah-demi-langkah. O*NET®
+            adalah merek terdaftar USDOL/ETA.
+          </p>
+        ) : (
+          <p>
+            Titles, alternative names and selected skill and activity ratings
+            come from the{" "}
+            <a href="https://www.onetcenter.org/database.html">
+              O*NET® 31.1 Database
+            </a>{" "}
+            by the{" "}
+            <a href="https://www.dol.gov/agencies/eta">
+              U.S. Department of Labor, Employment and Training Administration
+            </a>{" "}
+            (USDOL/ETA), under{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+            NewSystem selected highlights, added local search terms and wrote
+            structured workflow prompts. USDOL/ETA has not approved, endorsed or
+            tested these changes. O*NET® is a trademark of USDOL/ETA.
+          </p>
+        )}
       </section>
     </section>
   );

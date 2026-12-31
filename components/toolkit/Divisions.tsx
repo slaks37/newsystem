@@ -17,10 +17,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { Agent } from "@/lib/data/agents";
+import { localizeAgent } from "@/lib/data/agents-id";
 import {
   OPC_DIVISION_META,
   buildReadyPrompt,
+  getOpcDivisionLabel,
 } from "@/lib/data/prompt-library";
+import { Portrait, Save } from "./Library";
 import { readSavedOpcContext } from "./Memory";
 import { trackAppEvent } from "@/lib/analytics/client-track";
 import type { Locale } from "@/lib/i18n/locale";
@@ -38,7 +41,7 @@ const icons = [
 
 export function Divisions({
   items,
-  locale = "en",
+  locale = "id",
 }: {
   items: Agent[];
   locale?: Locale;
@@ -52,9 +55,19 @@ export function Divisions({
   const available = items.filter((a) => {
     const matchTrack =
       track === "All" || !a.opc?.track || a.opc.track === track;
+    const localId = localizeAgent(a, "id");
     const matchQuery =
       !q ||
-      [a.name, a.summary, a.opc?.division || "", ...a.paths.map((p) => p.focus)]
+      [
+        a.name,
+        a.summary,
+        localId.name,
+        localId.summary,
+        a.opc?.division || "",
+        a.opc ? getOpcDivisionLabel(a.opc.division, "id") : "",
+        ...a.paths.map((p) => p.focus),
+        ...localId.paths.map((p) => p.focus),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(q);
@@ -68,7 +81,7 @@ export function Divisions({
     const prompt = buildReadyPrompt(
       agent,
       {
-        language: isId ? "Bahasa Indonesia" : "Match my language",
+        language: isId ? "Bahasa Indonesia" : "English",
         businessContext,
       },
       locale,
@@ -85,7 +98,7 @@ export function Divisions({
         setCopiedSlug((prev) => (prev === agent.slug ? null : prev));
       }, 2200);
     } catch {
-      // Fallback: navigate to detail page
+      // Fallback handled on detail page
     }
   };
 
@@ -101,8 +114,8 @@ export function Divisions({
             aria-label={isId ? "Cari skill OPC" : "Search OPC skills"}
             placeholder={
               isId
-                ? "Cari prompt OPC (mis. strategi, riset, konten, keuangan)…"
-                : "Search OPC prompts (e.g. strategy, research, content, finance)…"
+                ? "Cari agent & prompt OPC (mis. strategi, riset, konten, keuangan)…"
+                : "Search OPC agents & prompts (e.g. strategy, research, content, finance)…"
             }
           />
         </label>
@@ -118,11 +131,13 @@ export function Divisions({
                 ? isId
                   ? `Semua skill (${items.length})`
                   : `All skills (${items.length})`
-                : `Track ${t}`}
+                : isId
+                  ? `Jalur ${t}`
+                  : `Track ${t}`}
             </button>
           ))}
           <span role="status" className="ns-plib-count">
-            {available.length} {isId ? "prompt tampil" : "prompts"}
+            {available.length} {isId ? "skill tampil" : "skills"}
           </span>
         </div>
       </div>
@@ -134,11 +149,13 @@ export function Divisions({
             (a) => a.opc!.division === group,
           );
           if (!groupSkills.length) return null;
-          const desc = OPC_DIVISION_META[group]
+          const divMeta = OPC_DIVISION_META[group];
+          const divTitle = divMeta
             ? isId
-              ? OPC_DIVISION_META[group].idDesc
-              : OPC_DIVISION_META[group].enDesc
-            : "";
+              ? divMeta.idTitle
+              : divMeta.enTitle
+            : getOpcDivisionLabel(group, locale);
+          const desc = divMeta ? (isId ? divMeta.idDesc : divMeta.enDesc) : "";
 
           return (
             <section key={group} className="ns-plib-group">
@@ -148,9 +165,9 @@ export function Divisions({
                     <span className="ns-opc-div-icon">
                       <Icon size={18} />
                     </span>
-                    <h2>{group}</h2>
+                    <h2>{divTitle}</h2>
                     <span className="ns-plib-count">
-                      {groupSkills.length} {isId ? "prompt" : "prompts"}
+                      {groupSkills.length} {isId ? "agent" : "agents"}
                     </span>
                   </div>
                   {desc && <p>{desc}</p>}
@@ -158,63 +175,74 @@ export function Divisions({
               </div>
 
               <div className="ns-grid ns-pgrid">
-                {groupSkills.map((a) => (
-                  <article key={a.slug} className="ns-card ns-pcard">
-                    <div className="ns-pcard-top">
-                      <div className="ns-pcard-badges">
-                        <span className="ns-pcard-opc">
-                          {group}
-                          {a.opc?.track ? ` · Track ${a.opc.track}` : ""}
-                        </span>
-                      </div>
-                    </div>
-                    <Link
-                      prefetch={false}
-                      href={"/ai-agents-toolkit/" + a.slug}
-                      className="ns-pcard-body"
-                    >
-                      <h3>
-                        <span>{a.name}</span>
-                        <ArrowUpRight size={18} />
-                      </h3>
-                      <p>{a.summary}</p>
-                      <div className="ns-pcard-tags">
-                        {a.paths.map((p) => (
-                          <span key={p.focus}>{p.focus}</span>
-                        ))}
-                      </div>
-                    </Link>
-                    <div className="ns-pcard-foot">
+                {groupSkills.map((a) => {
+                  const local = localizeAgent(a, locale);
+                  return (
+                    <article key={a.slug} className="ns-card ns-pcard">
                       <Link
                         prefetch={false}
                         href={"/ai-agents-toolkit/" + a.slug}
-                        className="ns-pcard-open"
+                        className="ns-pcard-main"
                       >
-                        <Sparkles size={14} />
-                        <span>
-                          {isId ? "Isi Konteks & Pakai" : "Customize & Copy"}
-                        </span>
+                        <Portrait agent={a} />
+                        <div className="ns-pcard-content">
+                          <div className="ns-pcard-badges">
+                            <span className="ns-pcard-opc">
+                              {divTitle}
+                              {a.opc?.track
+                                ? isId
+                                  ? ` · Jalur ${a.opc.track}`
+                                  : ` · Track ${a.opc.track}`
+                                : ""}
+                            </span>
+                          </div>
+                          <h3>
+                            <span>{local.name}</span>
+                            <ArrowUpRight size={18} />
+                          </h3>
+                          <p>{local.summary}</p>
+                          <div className="ns-pcard-tags">
+                            {local.paths.map((p) => (
+                              <span key={p.focus}>{p.focus}</span>
+                            ))}
+                          </div>
+                        </div>
                       </Link>
-                      <button
-                        type="button"
-                        className="ns-pcard-copy"
-                        onClick={() => handleQuickCopy(a)}
-                      >
-                        {copiedSlug === a.slug ? (
-                          <>
-                            <Check size={14} />
-                            <span>{isId ? "Tersalin!" : "Copied!"}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={14} />
-                            <span>{isId ? "Copy Prompt" : "Quick Copy"}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </article>
-                ))}
+
+                      <Save slug={a.slug} name={local.name} locale={locale} />
+
+                      <div className="ns-pcard-foot">
+                        <Link
+                          prefetch={false}
+                          href={"/ai-agents-toolkit/" + a.slug}
+                          className="ns-pcard-open"
+                        >
+                          <Sparkles size={14} />
+                          <span>{isId ? "Isi Konteks" : "Customize"}</span>
+                        </Link>
+                        <button
+                          type="button"
+                          className="ns-pcard-copy"
+                          onClick={() => handleQuickCopy(a)}
+                        >
+                          {copiedSlug === a.slug ? (
+                            <>
+                              <Check size={14} />
+                              <span>{isId ? "Tersalin!" : "Copied!"}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={14} />
+                              <span>
+                                {isId ? "Copy Prompt" : "Quick Copy"}
+                              </span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           );
