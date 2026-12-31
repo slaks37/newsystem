@@ -6,6 +6,7 @@ import { getWebsiteConfig } from "@/lib/cms/site-config";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { jobs, families } from "@/lib/data/jobs";
 import { localizeAgent } from "@/lib/data/agents-id";
+import { jobTitleId } from "@/lib/data/job-language";
 import { meta } from "@/lib/data/toolkit-seo";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export async function generateMetadata(props: Props) {
   return meta(
     "/jobs/" + job.code,
     isId
-      ? `${job.title} — Prompt AI Berdasarkan Profesi`
+      ? `${jobTitleId(job.code, job.title)} — Prompt AI Berdasarkan Profesi`
       : `${job.title} | AI Assistant Prompt`,
     local.summary,
     {

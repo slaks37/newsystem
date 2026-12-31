@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { roles } from "@/lib/data/agents";
+import { jobTermsId, jobTitleId } from "@/lib/data/job-language";
+import type { Locale } from "@/lib/i18n/locale";
 import { rows } from "./store";
 export const planSchema = z
   .object({
@@ -53,6 +55,16 @@ const translations: Record<string, string> = {
   pekerja: "employee",
 };
 export function parseQuery(question: string): Plan {
+  const exactTitle = question
+    .trim()
+    .toLowerCase()
+    .replace(/^(?:(?:cari|profesi|jabatan|pekerjaan)\s+)+/, "");
+  if (jobTermsId.some((j) => j.term === exactTitle)) {
+    return planSchema.parse({
+      kind: "job",
+      terms: exactTitle.split(/\s+/).slice(0, 6),
+    });
+  }
   const q = question
     .toLowerCase()
     .replace(/human resources/g, "hr")
@@ -122,6 +134,7 @@ export function compile(plan: Plan, page = 1) {
     filters.push(
       plan.track === "shared" ? sql`track is null` : sql`track=${plan.track}`,
     );
+  const keywords = [];
   for (const w of plan.terms) {
     const term = w.toLowerCase();
     const words = [
@@ -129,18 +142,43 @@ export function compile(plan: Plan, page = 1) {
       translations[term],
       ...Object.keys(translations).filter((k) => translations[k] === term),
     ].filter(Boolean);
-    filters.push(
+    keywords.push(
       sql`(${sql.join(
         words.map((word) => sql`strpos(search_text,${word})>0`),
         sql` or `,
       )})`,
     );
   }
+  if (keywords.length) {
+    // Use the public view for visibility, with a bound list of matching O*NET
+    // paths for existing catalogs that predate the Indonesian titles.
+    const matches =
+      plan.kind === "job" || plan.kind === "all"
+        ? jobTermsId
+            .filter((job) =>
+              plan.terms.every((word) => job.term.includes(word.toLowerCase())),
+            )
+            .map((job) => job.url)
+        : [];
+    const normal = sql.join(keywords, sql` and `);
+    filters.push(
+      matches.length
+        ? sql`((${normal}) or url in (select json_array_elements_text(${JSON.stringify(matches)}::json)))`
+        : normal,
+    );
+  }
   return sql`select title,url,kind,category,count(*) over()::int as total from ns_public_search where ${sql.join(filters, sql` and `)} order by kind,title,url limit 12 offset ${(page - 1) * 12}`;
 }
-export async function runSearch(plan: Plan, page = 1) {
+export async function runSearch(plan: Plan, page = 1, locale: Locale = "en") {
   const query = compile(plan, page);
   const hits = await rows<Hit>(query);
+  if (locale === "id") {
+    for (const hit of hits) {
+      if (hit.kind !== "job" || hit.url === "/jobs/custom") continue;
+      const original = hit.title.replace(/ Assistant$/, "");
+      hit.title = jobTitleId(hit.url.slice("/jobs/".length), original);
+    }
+  }
   const { sql: text, params } = new PgDialect().sqlToQuery(query);
   return { hits, total: hits[0]?.total || 0, query: text, params, plan, page };
 }

@@ -5,6 +5,7 @@ import { jobIndex } from "@/lib/cms/store";
 import { getWebsiteConfig, getLocalizedPageCopy } from "@/lib/cms/site-config";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { searchJobs, families } from "@/lib/data/jobs";
+import { jobTitleId } from "@/lib/data/job-language";
 import { JOB_FAMILY_LABELS_ID } from "@/lib/data/agents-id";
 import {
   Banner,
@@ -126,7 +127,9 @@ export default async function Jobs({ searchParams }: Props) {
                       <small>
                         {isId ? JOB_FAMILY_LABELS_ID[code] : families[code][0]}
                       </small>
-                      <strong>{j.title}</strong>
+                      <strong>
+                        {isId ? jobTitleId(j.code, j.title) : j.title}
+                      </strong>
                     </div>
                     <ArrowUpRight size={17} />
                     <LinkPending />
@@ -175,9 +178,10 @@ export default async function Jobs({ searchParams }: Props) {
               <a href="https://creativecommons.org/licenses/by/4.0/">
                 CC BY 4.0
               </a>
-              . NewSystem mengadaptasi struktur prompt, istilah pencarian lokal
-              Indonesia, dan panduan latihan. USDOL/ETA tidak meninjau atau
-              mendukung adaptasi ini. O*NET® adalah merek terdaftar USDOL/ETA.
+              . Padanan Indonesia dan latihan disusun oleh NewSystem. Judul asli
+              mengikuti klasifikasi pekerjaan Amerika Serikat. USDOL/ETA tidak
+              meninjau atau mendukung adaptasi ini. O*NET® adalah merek
+              terdaftar USDOL/ETA.
             </p>
           ) : (
             <p>

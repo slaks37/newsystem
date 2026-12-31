@@ -4,6 +4,7 @@ import type { Agent } from "@/lib/data/agents";
 import type { Locale } from "@/lib/i18n/locale";
 import { outcomesFor } from "@/lib/data/assignments";
 import { localizeAgent, JOB_FAMILY_LABELS_ID } from "@/lib/data/agents-id";
+import { activityName, jobTitleId } from "@/lib/data/job-language";
 import { getCategoryLabel, getOpcDivisionLabel } from "@/lib/data/prompt-core";
 import { Editor } from "./Editor";
 import { Save, Portrait } from "./Library";
@@ -69,7 +70,13 @@ export function Workspace({
         <header className="wk-profile">
           <Portrait agent={a} />
           <div>
-            <h1>{job ? job.title : a.name}</h1>
+            <h1>
+              {job
+                ? id
+                  ? jobTitleId(job.code, job.title)
+                  : job.title
+                : a.name}
+            </h1>
             <p>{a.summary}</p>
           </div>
           <Save slug={a.slug} name={a.name} locale={locale} />
@@ -83,6 +90,12 @@ export function Workspace({
         />
         {job && (
           <section className="wk-basis">
+            {id && jobTitleId(job.code, job.title) !== job.title && (
+              <p>
+                <strong>Nama profesi di O*NET</strong>
+                <span lang="en">{job.title}</span>
+              </p>
+            )}
             {job.skills.length > 0 && (
               <p>
                 <strong>
@@ -94,7 +107,9 @@ export function Workspace({
             {job.activities.length > 0 && (
               <p>
                 <strong>{t("Aktivitas kerja", "Work activities")}</strong>
-                {job.activities.join(" · ")}
+                {(id ? job.activities.map(activityName) : job.activities).join(
+                  " · ",
+                )}
               </p>
             )}
             <Link prefetch={false} href="/jobs#sources">

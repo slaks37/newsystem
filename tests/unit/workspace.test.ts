@@ -1,7 +1,13 @@
 import { followUp } from "@/lib/data/clarify";
 import { describe, it, expect } from "vitest";
 import { agents, catalog } from "@/lib/data/agents";
-import { jobs, profession } from "@/lib/data/jobs";
+import { jobs, profession, searchJobs } from "@/lib/data/jobs";
+import {
+  activityName,
+  activityQuestion,
+  jobTitleId,
+  jobTermsId,
+} from "@/lib/data/job-language";
 import { buildReadyPrompt } from "@/lib/data/prompt-library";
 import { exercises, levels } from "@/lib/data/practice";
 import { outcomesFor } from "@/lib/data/assignments";
@@ -10,6 +16,33 @@ import { localizeAgent } from "@/lib/data/agents-id";
 import { matchAgent, pageSlice, urlFor } from "@/lib/data/catalog";
 
 describe("Bilingual agent workspace", () => {
+  it("pairs Indonesian job names and activity questions with the correct occupation codes", () => {
+    expect(new Set(jobTermsId.map((j) => j.term)).size).toBe(jobs.length);
+    for (const job of jobs) {
+      const title = jobTitleId(job.code, job.title);
+      if (
+        title === job.title ||
+        !localizeAgent(profession(job), "id").name.endsWith(title)
+      )
+        throw Error(job.code);
+      for (const task of job.activities) {
+        if (
+          activityName(task) === task ||
+          !activityQuestion(task)?.endsWith("?")
+        )
+          throw Error(task);
+      }
+    }
+    expect(jobTitleId("11-1011.00", "Nama pilihan editor")).toBe(
+      "Nama pilihan editor",
+    );
+    expect(searchJobs("dosen ilmu komputer", "").map((j) => j.code)).toContain(
+      "25-1021.00",
+    );
+    expect(
+      searchJobs("manajer rantai pasok", "11").map((j) => j.title),
+    ).toContain("Supply Chain Managers");
+  });
   it("asks a follow-up tied to the brief while keeping the second path available", () => {
     const a = localizeAgent(agents[0], "id");
     expect(followUp(a, "Kampanye Instagram", 0, true)).toContain("Instagram");

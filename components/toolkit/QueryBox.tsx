@@ -40,6 +40,7 @@ export function QueryBox({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           q: value,
+          locale,
           ai: page ? false : useAI,
           page,
           previous: page ? results?.plan : undefined,

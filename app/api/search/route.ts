@@ -14,6 +14,7 @@ export async function POST(req: Request) {
     .object({
       page: z.number().int().min(1).max(10000).default(1),
       previous: planSchema.optional(),
+      locale: z.enum(["id", "en"]).default("en"),
       q: z.string().trim().min(1).max(250),
       ai: z.boolean().default(false),
     })
@@ -34,7 +35,10 @@ export async function POST(req: Request) {
       /* Use the deterministic plan on quota or provider errors. */
     }
   try {
-    return Response.json({ ...(await runSearch(plan, page)), usedAI });
+    return Response.json({
+      ...(await runSearch(plan, page, body.data.locale)),
+      usedAI,
+    });
   } catch {
     return Response.json(
       { error: "Search temporarily unavailable." },

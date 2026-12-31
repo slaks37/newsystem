@@ -1,4 +1,5 @@
 import occupations from "./occupations.json";
+import { jobTitleId } from "./job-language";
 import { specialists } from "./specialists";
 import type { Agent } from "./agents";
 export type Occupation = (typeof occupations)[number];
@@ -376,14 +377,19 @@ const specific: Record<string, Guide> = {
   ],
 };
 export const jobs = occupations;
-export function searchJobs(query: string, family: string,source=jobs) {
-  const words = query.trim().toLowerCase().slice(0, 100).split(/\s+/);
+export function searchJobs(query: string, family: string, source = jobs) {
+  const words = query
+    .toLowerCase()
+    .slice(0, 100)
+    .split(/[^a-z0-9.-]+/)
+    .filter(Boolean);
   return source.filter((job) => {
     if (family && job.code.slice(0, 2) !== family) return false;
     if (!words[0]) return true;
     const index = [
       job.code,
       job.title.toLowerCase(),
+      jobTitleId(job.code, job.title).toLowerCase(),
       local[job.code.slice(0, 7)],
       job.aliases,
     ].join(" ");

@@ -1,5 +1,6 @@
 import { catalog } from "./agents";
 import { jobs, profession } from "./jobs";
+import { activityName, activityQuestion, jobTitleId } from "./job-language";
 import { custom } from "@/lib/cms/custom";
 import { skillLabel } from "./work-skills";
 import type { Agent, Branch } from "./agents";
@@ -2564,7 +2565,9 @@ function translateAgent(agent: Agent, locale: Locale): Agent {
 
   // Dynamic localization for 1,016 O*NET occupation profiles (slug: job-XX-XXXX.XX)
   if (agent.slug.startsWith("job-")) {
-    const cleanRole = agent.name.replace(/ Assistant$/, "");
+    const code = agent.slug.slice(4);
+    const cleanRole = jobTitleId(code, agent.name.replace(/ Assistant$/, ""));
+    const tasks = rolesByCode.get(code)?.activities ?? [];
     const [start, work, review] = outcomesFor(agent, "id");
     const p0 = agent.paths[0];
     const p1 = agent.paths[1];
@@ -2583,6 +2586,7 @@ function translateAgent(agent: Agent, locale: Locale): Agent {
               ? "Latih keterampilan kerja"
               : "Siapkan hasil kerja",
           question:
+            activityQuestion(tasks[0]) ??
             "Apa yang sudah Anda ketahui dan siapa yang akan meninjau hasilnya?",
         },
         {
@@ -2597,6 +2601,9 @@ function translateAgent(agent: Agent, locale: Locale): Agent {
       ],
       workflow:
         `Pastikan tugas sesuai peran ${cleanRole} di tempat saya. ${skillExamples ? "Periksa keterampilan yang relevan dari daftar ini. " + skillExamples + "." : "Tanyakan keterampilan yang dibutuhkan."} ` +
+        (tasks.length
+          ? `Periksa apakah kegiatan ini sesuai dengan tugas saya. ${tasks.map(activityName).join(" / ")}. `
+          : "") +
         `Pisahkan informasi yang sudah terkonfirmasi dari asumsi yang masih terbuka. ` +
         `Buat draf sesuai tingkat bantuan yang saya pilih. Tentukan bukti penyelesaian dan satu hal yang perlu ditinjau. ` +
         `Batasi dukungan pada perencanaan, dokumentasi, dan komunikasi kerja yang aman; serahkan tindakan teknis berbahaya, medis, hukum, atau keputusan kepegawaian kepada profesional berwenang.`,

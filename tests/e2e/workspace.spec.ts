@@ -58,6 +58,43 @@ test("jobs paginate by family, bookmarked role can be retrieved", async ({
   await page.locator(".wk-card a").click();
   await expect(page.locator("h1")).toContainText(next);
 });
+test("Indonesian occupations connect directory, SQL search and an activity-based brief", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/jobs?q=dosen+ilmu+komputer");
+  await expect(page.locator(".wk-jobs-grid strong").first()).toHaveText(
+    "Dosen Ilmu Komputer",
+  );
+  await page.goto("/search");
+  await page
+    .locator(".ns-query input")
+    .first()
+    .fill("cari dosen ilmu komputer");
+  await page.locator(".ns-query form button").click();
+  const hit = page.locator(".ns-query>a").first();
+  await expect(hit).toContainText("Dosen Ilmu Komputer");
+  await hit.click();
+  await expect(page.locator("h1")).toHaveText("Dosen Ilmu Komputer");
+  await expect(page.locator(".wk-basis")).toContainText(
+    "Computer Science Teachers, Postsecondary",
+  );
+  await page.locator("#brief").fill("Saya sedang menyusun bahan kuliah dasar");
+  await page.getByText("Lanjut", { exact: true }).click();
+  await expect(page.locator(".ns-question")).toContainText("setelah latihan");
+  await expect(page.locator(".ns-output")).toContainText(
+    "Mengajar dan melatih orang lain",
+  );
+  await expect(page.locator(".ns-output")).toContainText("Dosen Ilmu Komputer");
+  await page.locator("#more").fill("Mahasiswa dapat menjelaskan satu algoritma.");
+  await page.getByText("Tinjau", { exact: true }).last().click();
+  const file = page.waitForEvent("download");
+  await page.getByText("Unduh .md").click();
+  const md = await readFile(await (await file).path(), "utf8");
+  expect(md).toContain("Dosen Ilmu Komputer");
+  expect(md).toContain("Mahasiswa dapat menjelaskan satu algoritma.");
+  expect(md).toContain("Mengajar dan melatih orang lain");
+});
 test("next search page reuses the validated public search plan", async ({
   page,
 }) => {

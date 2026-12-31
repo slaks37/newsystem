@@ -59,6 +59,23 @@ it("executes parameterized natural-language searches over published content", as
   expect(result.params).toContain(sentinel);
   expect(result.sql).not.toContain(sentinel);
 });
+it("matches localized profession terms only against published job records", async () => {
+  const slug = "job-25-1021.00";
+  const title = "Computer Science Teachers, Postsecondary Assistant";
+  const plan = parseQuery("cari dosen ilmu komputer");
+  expect(plan.kind).toBe("job");
+  await db.query(
+    "insert into ns_catalog(slug,kind,data,published) values ($1,'job',$2,false)",
+    [slug, JSON.stringify({ name: title })],
+  );
+  expect((await runSearch(plan, 1, "id")).total).toBe(0);
+  await db.query("update ns_catalog set published=true where slug=$1", [slug]);
+  expect((await runSearch(plan, 1, "id")).hits[0]).toMatchObject({
+    url: "/jobs/25-1021.00",
+    title: "Dosen Ilmu Komputer",
+  });
+  expect((await runSearch(plan, 1, "en")).hits[0].title).toBe(title);
+});
 it("keeps the key server-side and caps a simulated OpenAI-compatible provider", async () => {
   const token = "local-synthetic-test-value";
   const config = {
