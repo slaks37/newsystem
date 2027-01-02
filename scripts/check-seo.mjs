@@ -18,6 +18,8 @@ for (const url of urls) {
   if (process.env.SEO_SAMPLE_JOBS && /^\/jobs\/\d/.test(path) && !["/jobs/41-2011.00","/jobs/11-1011.00","/jobs/43-5071.00"].includes(path)) continue;
   const { status, html } = await fetchPage(path);
   assert.equal(status, 200, `${path} must return 200`);
+  const head = html.split("</head>", 1)[0];
+  assert.ok(head.includes("<title>") && head.includes('rel="canonical"') && head.includes('name="description"'), `${path} needs title, canonical and description inside the initial head`);
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `${path} needs one H1 in initial HTML`);
   const canonical = [...html.matchAll(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/g)].map(m => m[1]);
   assert.equal(canonical.length, 1, `${path} needs exactly one canonical`);

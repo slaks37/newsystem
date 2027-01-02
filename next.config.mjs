@@ -30,6 +30,9 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Render metadata in the initial head for every client. Streaming it later
+  // intermittently broke hydration on fast, overlapping directory visits.
+  htmlLimitedBots: /.*/,
   poweredByHeader: false,
   async headers() {
     return [

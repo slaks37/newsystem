@@ -86,7 +86,9 @@ test("Indonesian occupations connect directory, SQL search and an activity-based
     "Mengajar dan melatih orang lain",
   );
   await expect(page.locator(".ns-output")).toContainText("Dosen Ilmu Komputer");
-  await page.locator("#more").fill("Mahasiswa dapat menjelaskan satu algoritma.");
+  await page
+    .locator("#more")
+    .fill("Mahasiswa dapat menjelaskan satu algoritma.");
   await page.getByText("Tinjau", { exact: true }).last().click();
   const file = page.waitForEvent("download");
   await page.getByText("Unduh .md").click();
@@ -128,4 +130,36 @@ test("language toggle preserves the selected agent and locally written brief", a
   await expect(page.locator("#brief")).toHaveValue("Roti tawar satu loyang");
   await page.getByRole("button", { name: "Expert", exact: true }).click();
   await expect(page.locator(".ns-output")).toContainText("volume shift");
+});
+
+test("a late clear-filter response preserves the next draft and removes stale categories", async ({
+  page,
+}) => {
+  const path = "/ai-agents-toolkit";
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    (url) => url.pathname === path && !url.searchParams.has("q"),
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+  );
+  await page.goto(path + "?category=HR&q=tidakada999");
+  const field = page.getByRole("searchbox");
+  try {
+    await page.locator(".wk-empty").getByText("Hapus filter").click();
+    await expect(field).toHaveValue("", { timeout: 3000 });
+    await field.fill("notulen rapat");
+  } finally {
+    release();
+  }
+  await expect(page).toHaveURL(/\/ai-agents-toolkit$/);
+  await expect(field).toHaveValue("notulen rapat");
+  await field.press("Enter");
+  await expect(page.locator(".wk-card")).toHaveCount(1);
+  await expect(page.locator(".wk-card h3")).toHaveText("Asisten Notulen Rapat");
+  expect(new URL(page.url()).searchParams.has("category")).toBe(false);
 });

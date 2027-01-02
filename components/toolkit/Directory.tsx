@@ -44,7 +44,12 @@ import {
 import { getOpcDivisionLabel, getCategoryLabel } from "@/lib/data/prompt-core";
 import { Library } from "./Library";
 import { Memory } from "./Memory";
-import { DirectorySearch, SelectLink } from "./FilterControls";
+import {
+  ClearFilters,
+  DirectoryFrame,
+  DirectorySearch,
+  SelectLink,
+} from "./FilterControls";
 
 export type Props = { searchParams: Promise<DirectoryParams> };
 export async function directoryMetadata(path: string, props: Props) {
@@ -201,10 +206,9 @@ export function NoResults({ path, locale }: { path: string; locale: Locale }) {
           ? "Coba kata yang lebih singkat atau pilih kategori lain."
           : "Try a shorter keyword or a different category."}
       </p>
-      <Link href={path} className="ns-btn">
+      <ClearFilters href={path} className="ns-btn">
         {locale === "id" ? "Hapus filter" : "Clear filters"}
-        <LinkPending />
-      </Link>
+      </ClearFilters>
     </div>
   );
 }
@@ -323,7 +327,7 @@ export async function Directory({
   };
   const href = urlFor(path, filters);
   return (
-    <div className="ns wk-directory">
+    <DirectoryFrame filters={href}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -411,10 +415,9 @@ export async function Directory({
                 <small>{page.total}</small>
               </h2>
               {(q || track || active) && (
-                <Link className="wk-clear" prefetch={false} href={path}>
+                <ClearFilters className="wk-clear" href={path}>
                   {id ? "Hapus filter" : "Clear filters"}
-                  <LinkPending />
-                </Link>
+                </ClearFilters>
               )}
               <SelectLink
                 className="wk-mobile-filter"
@@ -456,7 +459,7 @@ export async function Directory({
         </section>
         <Explore locale={locale} jobs={jobs} skills={solo.length} opc={opc} />
       </div>
-    </div>
+    </DirectoryFrame>
   );
 }
 

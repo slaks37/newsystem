@@ -1,9 +1,118 @@
 "use client";
-import { useLinkStatus } from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useTransition } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { Search, LoaderCircle, ChevronDown } from "lucide-react";
 import type { Locale } from "@/lib/i18n/locale";
+
+// Reset immediately on navigation. Keep the same empty form key when the
+// server responds so typing begun during that request is never discarded.
+const Reset = createContext<{ clearing: boolean; clear: () => void } | null>(
+  null,
+);
+export function DirectoryFrame({
+  children,
+  filters,
+  jobs = false,
+}: {
+  children: ReactNode;
+  filters: string;
+  jobs?: boolean;
+}) {
+  const [from, setFrom] = useState<string | null>(null);
+  useEffect(() => setFrom(null), [filters]);
+  const Tag = jobs ? "section" : "div";
+  return (
+    <Reset.Provider
+      value={{ clearing: from === filters, clear: () => setFrom(filters) }}
+    >
+      <Tag className={jobs ? "ns wk-directory wk-jobs" : "ns wk-directory"}>
+        {children}
+      </Tag>
+    </Reset.Provider>
+  );
+}
+
+export function ClearFilters({
+  href,
+  children,
+  className,
+}: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  const state = useContext(Reset);
+  return (
+    <Link
+      href={href}
+      className={className}
+      prefetch={false}
+      onNavigate={state?.clear}
+    >
+      {children}
+      <LinkPending />
+    </Link>
+  );
+}
+
+export function JobSearch({
+  q,
+  family,
+  locale,
+  children,
+}: {
+  q: string;
+  family: string;
+  locale: Locale;
+  children: ReactNode;
+}) {
+  const id = locale === "id";
+  const clearing = useContext(Reset)?.clearing;
+  const term = clearing ? "" : q;
+  const group = clearing ? "" : family;
+  return (
+    <form
+      action="/jobs"
+      className="wk-jobform"
+      key={JSON.stringify([term, group])}
+    >
+      <label>
+        <Search size={19} />
+        <input
+          name="q"
+          type="search"
+          maxLength={100}
+          aria-label={id ? "Nama profesi atau kode" : "Job title or code"}
+          placeholder={
+            id
+              ? "HR, admin gudang, kasir, akuntan…"
+              : "HR, warehouse manager, cashier, accountant…"
+          }
+          defaultValue={term}
+        />
+      </label>
+      <select
+        name="family"
+        aria-label={id ? "Rumpun pekerjaan" : "Job family"}
+        defaultValue={group}
+      >
+        {children}
+      </select>
+      <button className="ns-btn ns-submit" type="submit">
+        {id ? "Cari" : "Search"}
+      </button>
+    </form>
+  );
+}
 
 export function DirectorySearch({
   path,
@@ -22,8 +131,11 @@ export function DirectorySearch({
   const router = useRouter();
   const [pending, start] = useTransition();
   const field = useRef<HTMLInputElement>(null);
+  const clearing = useContext(Reset)?.clearing;
+  const term = clearing ? "" : q;
+  const filters = clearing ? {} : params;
   function search() {
-    const query = new URLSearchParams(params);
+    const query = new URLSearchParams(filters);
     const input = field.current?.value.trim();
     if (input) query.set("q", input);
     start(() =>
@@ -34,7 +146,7 @@ export function DirectorySearch({
   }
   return (
     <form
-      key={q}
+      key={term}
       role="search"
       action={path}
       className="wk-search"
@@ -43,7 +155,7 @@ export function DirectorySearch({
         search();
       }}
     >
-      {Object.entries(params).map(([key, value]) => (
+      {Object.entries(filters).map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
       ))}
       <Search size={20} />
@@ -53,7 +165,7 @@ export function DirectorySearch({
         ref={field}
         aria-label={id ? "Cari" : "Search"}
         autoComplete="off"
-        defaultValue={q}
+        defaultValue={term}
         maxLength={100}
         placeholder={placeholder}
       />

@@ -1,6 +1,10 @@
-import { LinkPending } from "@/components/toolkit/FilterControls";
+import {
+  ClearFilters,
+  DirectoryFrame,
+  JobSearch,
+  LinkPending,
+} from "@/components/toolkit/FilterControls";
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { jobIndex } from "@/lib/cms/store";
 import { getWebsiteConfig, getLocalizedPageCopy } from "@/lib/cms/site-config";
 import { getRequestLocale } from "@/lib/i18n/server";
@@ -45,44 +49,20 @@ export default async function Jobs({ searchParams }: Props) {
     : ["HR", "Operations", "Warehouse", "Teacher", "Cashier", "Accountant"];
 
   return (
-    <section className="ns wk-directory wk-jobs">
+    <DirectoryFrame jobs filters={JSON.stringify([q, family])}>
       <Banner title={copy.jobs} copy={copy.jobIntro} visual={6}>
-        <form action="/jobs" className="wk-jobform" key={q + family}>
-          <label>
-            <Search size={19} />
-            <input
-              name="q"
-              type="search"
-              maxLength={100}
-              aria-label={isId ? "Nama profesi atau kode" : "Job title or code"}
-              placeholder={
-                isId
-                  ? "HR, admin gudang, kasir, akuntan…"
-                  : "HR, warehouse manager, cashier, accountant…"
-              }
-              defaultValue={q}
-            />
-          </label>
-          <select
-            name="family"
-            aria-label={isId ? "Rumpun pekerjaan" : "Job family"}
-            defaultValue={family}
-          >
-            <option value="">
-              {isId ? "Semua rumpun pekerjaan" : "All job families"}
+        <JobSearch q={q} family={family} locale={locale}>
+          <option value="">
+            {isId ? "Semua rumpun pekerjaan" : "All job families"}
+          </option>
+          {Object.entries(families).map(([id, [name]]) => (
+            <option key={id} value={id}>
+              {isId && JOB_FAMILY_LABELS_ID[id]
+                ? JOB_FAMILY_LABELS_ID[id]
+                : name}
             </option>
-            {Object.entries(families).map(([id, [name]]) => (
-              <option key={id} value={id}>
-                {isId && JOB_FAMILY_LABELS_ID[id]
-                  ? JOB_FAMILY_LABELS_ID[id]
-                  : name}
-              </option>
-            ))}
-          </select>
-          <button className="ns-btn ns-submit" type="submit">
-            {isId ? "Cari" : "Search"}
-          </button>
-        </form>
+          ))}
+        </JobSearch>
       </Banner>
       <div className="ns-wrap">
         <div className="ns-shortcuts wk-shortcuts">
@@ -91,10 +71,9 @@ export default async function Jobs({ searchParams }: Props) {
               <strong>
                 {matches.length} {isId ? "hasil" : "results"}
               </strong>
-              <Link href="/jobs">
+              <ClearFilters href="/jobs">
                 {isId ? "Hapus pencarian" : "Clear search"}
-                <LinkPending />
-              </Link>
+              </ClearFilters>
             </>
           ) : (
             shortcutTerms.map((term) => (
@@ -206,6 +185,6 @@ export default async function Jobs({ searchParams }: Props) {
           )}
         </section>
       </div>
-    </section>
+    </DirectoryFrame>
   );
 }
